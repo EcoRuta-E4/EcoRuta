@@ -1,0 +1,59 @@
+{
+  "fecha": "2026-12-01T02:02:58.805Z",
+  "peticion": "GET /api/admin/conductores",
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 200,
+  "estado_obtenido": 200,
+  "respuesta": {
+    "datos": [
+      {
+        "id": 1,
+        "nombres": "Carlos Andrés",
+        "apellidos": "Mosquera Rivas",
+        "documento": "1111111101",
+        "telefono": "3000000001",
+        "numero_licencia": "LIC-0001",
+        "categoria_licencia": "C2",
+        "vencimiento_licencia": "2028-05-30",
+        "estado": "activo",
+        "creado_en": "2026-12-01T02:02:56.093Z"
+      },
+      {
+        "id": 3,
+        "nombres": "Jhon Edison",
+        "apellidos": "Angulo Preciado",
+        "documento": "1111111103",
+        "telefono": "3000000003",
+        "numero_licencia": "LIC-0003",
+        "categoria_licencia": "C1",
+        "vencimiento_licencia": "2027-01-20",
+        "estado": "activo",
+        "creado_en": "2026-12-01T02:02:56.093Z"
+      },
+      {
+        "id": 2,
+        "nombres": "Luis Fernando",
+        "apellidos": "Caicedo Banguera",
+        "documento": "1111111102",
+        "telefono": "3000000002",
+        "numero_licencia": "LIC-0002",
+        "categoria_licencia": "C2",
+        "vencimiento_licencia": "2027-09-15",
+        "estado": "activo",
+        "creado_en": "2026-12-01T02:02:56.093Z"
+      },
+      {
+        "id": 4,
+        "nombres": "Wilson",
+        "apellidos": "Valencia Cuero",
+        "documento": "1111111104",
+        "telefono": "3000000004",
+        "numero_licencia": "LIC-0004",
+        "categoria_licencia": "C2",
+        "vencimiento_licencia": "2026-10-01",
+        "estado": "inactivo",
+        "creado_en": "2026-12-01T02:02:56.093Z"
+      }
+    ]
+  }
+}

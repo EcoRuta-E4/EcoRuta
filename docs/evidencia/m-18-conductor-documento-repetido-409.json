@@ -1,0 +1,20 @@
+{
+  "fecha": "2026-12-01T02:02:58.815Z",
+  "peticion": "POST /api/admin/conductores",
+  "cuerpo": {
+    "nombres": "Otra",
+    "apellidos": "Persona",
+    "documento": "1.111.111.101",
+    "numero_licencia": "LIC7777",
+    "categoria_licencia": "C2",
+    "vencimiento_licencia": "2030-01-01"
+  },
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 409,
+  "estado_obtenido": 409,
+  "respuesta": {
+    "error": "Documento duplicado",
+    "mensaje": "Ya existe un conductor registrado con el documento 1111111101. El documento no puede repetirse.",
+    "campo": "documento"
+  }
+}

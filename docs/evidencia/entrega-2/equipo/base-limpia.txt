@@ -1,0 +1,58 @@
+Prueba de base limpia · Entrega 2 · 30/11/2026 (hora de Colombia)
+Código: rama Dev, commit ab71846 (con los PR #15, #16, #18, #19, #20 y #21).
+Base: PostgreSQL 16 local, base de datos nueva y vacía.
+
+$ npm run migrate up
+### MIGRATION 1795219200001_crear-usuarios (UP) ###
+### MIGRATION 1795219200002_crear-vehiculos (UP) ###
+### MIGRATION 1795219200003_crear-conductores (UP) ###
+### MIGRATION 1795219200004_crear-barrios (UP) ###
+### MIGRATION 1795219200005_crear-rutas (UP) ###
+### MIGRATION 1795219200006_crear-ruta-barrios (UP) ###
+### MIGRATION 1795219200007_crear-puntos-recoleccion (UP) ###
+### MIGRATION 1795219200008_crear-turnos (UP) ###
+### MIGRATION 1795219200009_crear-programaciones (UP) ###
+### MIGRATION 1795219200010_crear-programacion-dias (UP) ###
+### MIGRATION 1795219200011_crear-posiciones (UP) ###
+### MIGRATION 1795219200012_crear-ultima-posicion (UP) ###
+### MIGRATION 1795219200013_vistas-y-funciones (UP) ###
+### MIGRATION 1795219200014_crear-localidades-comunas (UP) ###
+### MIGRATION 1795219200015_dashboard-servicios-hoy (UP) ###
+Migrations complete!
+
+$ npm run seed
+Cargado 000_geografia.sql
+Cargado 001_datos_prueba.sql
+Cargado 002_puntos_recoleccion_reales.sql
+Datos de prueba listos.
+
+$ npm run crear-admin
+Administrador listo: admin@ecoruta.co (id 1)
+
+$ Conteos después de migrate + seed + crear-admin
+       tabla        | count 
+--------------------+-------
+ pgmigrations       |    15
+ barrios            |   104
+ vehiculos          |     5
+ conductores        |     4
+ puntos_recoleccion |    42
+ usuarios           |     1
+(6 rows)
+
+$ Placas con el formato único (ABC123)
+ total | con_formato 
+-------+-------------
+     5 |           5
+(1 row)
+
+$ Licencias repetidas sin puntos ni guiones (debe dar 0 filas)
+ licencia | count 
+----------+-------
+(0 rows)
+
+$ Documentos repetidos sin puntos (debe dar 0 filas)
+ documento | count 
+-----------+-------
+(0 rows)
+

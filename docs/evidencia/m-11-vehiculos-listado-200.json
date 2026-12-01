@@ -1,0 +1,66 @@
+{
+  "fecha": "2026-12-01T02:02:58.780Z",
+  "peticion": "GET /api/admin/vehiculos",
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 200,
+  "estado_obtenido": 200,
+  "respuesta": {
+    "datos": [
+      {
+        "id": 5,
+        "placa": "TUR105",
+        "numero_interno": "C-05",
+        "marca": "Hino",
+        "modelo": "500 2018",
+        "capacidad_toneladas": 9,
+        "estado": "fuera_de_servicio",
+        "activo": true,
+        "creado_en": "2026-12-01T02:02:56.093Z"
+      },
+      {
+        "id": 4,
+        "placa": "TUR104",
+        "numero_interno": "C-04",
+        "marca": "Chevrolet",
+        "modelo": "NKR 2019",
+        "capacidad_toneladas": 4.5,
+        "estado": "mantenimiento",
+        "activo": true,
+        "creado_en": "2026-12-01T02:02:56.093Z"
+      },
+      {
+        "id": 3,
+        "placa": "TUR103",
+        "numero_interno": "C-03",
+        "marca": "Isuzu",
+        "modelo": "FTR 2020",
+        "capacidad_toneladas": 10,
+        "estado": "en_servicio",
+        "activo": true,
+        "creado_en": "2026-12-01T02:02:56.093Z"
+      },
+      {
+        "id": 2,
+        "placa": "TUR102",
+        "numero_interno": "C-02",
+        "marca": "Hino",
+        "modelo": "300 2021",
+        "capacidad_toneladas": 5.5,
+        "estado": "disponible",
+        "activo": true,
+        "creado_en": "2026-12-01T02:02:56.093Z"
+      },
+      {
+        "id": 1,
+        "placa": "TUR101",
+        "numero_interno": "C-01",
+        "marca": "Chevrolet",
+        "modelo": "NPR 2022",
+        "capacidad_toneladas": 6,
+        "estado": "disponible",
+        "activo": true,
+        "creado_en": "2026-12-01T02:02:56.093Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "fecha": "2026-12-01T02:02:58.812Z",
+  "peticion": "POST /api/admin/conductores",
+  "cuerpo": {
+    "nombres": "Yesica",
+    "apellidos": "Hinestroza Mina",
+    "documento": "1.111.111.150",
+    "telefono": "311 222 3344",
+    "numero_licencia": "lic-5000",
+    "categoria_licencia": "c2",
+    "vencimiento_licencia": "2030-07-10"
+  },
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 201,
+  "estado_obtenido": 201,
+  "respuesta": {
+    "mensaje": "Conductor registrado correctamente.",
+    "datos": {
+      "id": 5,
+      "nombres": "Yesica",
+      "apellidos": "Hinestroza Mina",
+      "documento": "1111111150",
+      "telefono": "3112223344",
+      "numero_licencia": "LIC5000",
+      "categoria_licencia": "C2",
+      "vencimiento_licencia": "2030-07-10",
+      "estado": "activo",
+      "creado_en": "2026-12-01T02:02:58.810Z"
+    }
+  }
+}

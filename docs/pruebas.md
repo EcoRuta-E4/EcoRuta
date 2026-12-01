@@ -1,9 +1,13 @@
 # Registro de pruebas — EcoRuta
 
-Responsable: **Integrante 7 — Calidad y evidencia**
-Fecha: **2026-11-23**
+**Entrega 1** (2026-11-23) · Responsable: **Integrante 7 — Calidad y evidencia**
 Rama: `Dev` · commit base `37f1a35` + cambios de pruebas (Vitest/Supertest) sin publicar.
 Entorno: Windows, Node 26.13.1, npm 11.20.0, PostgreSQL 17.12 local (puerto 5433).
+
+**Entrega 2** (2026-11-30) · Registro hecho por el líder (Victor Manuel Vera Angulo), que cubrió ECO-13.
+Rama: `Dev` · commit `8451c26` (con los PR #15, #16, #18, #19 y #20 integrados).
+Entorno: Linux, Node 22, PostgreSQL 16 local en una base limpia (`migrate up` + `seed` + `crear-admin`).
+Lo nuevo de la entrega 2 está en las secciones 1 (resultados), 2 (casos M-10 a M-21), 3 y 4.3.
 
 ## 1. Pruebas automáticas
 
@@ -23,11 +27,17 @@ principal.
 
 | Escenario | Archivos | Pruebas | Fallos | Duración |
 |---|---|---|---|---|
-| Sin base (solo simulación de `pg`) | 6 (5 ejecutados, 1 omitido) | 56 (54 aprobadas, 2 omitidas) | 0 | ~1,5 s |
-| Con base real (`TEST_DATABASE_URL`) | 6 ejecutados | **56 aprobadas** | 0 | ~1,4 s |
+| Entrega | Escenario | Archivos | Pruebas | Fallos |
+|---|---|---|---|---|
+| 1 | Sin base (solo simulación de `pg`) | 6 (5 ejecutados, 1 omitido) | 56 (54 aprobadas, 2 omitidas) | 0 |
+| 1 | Con base real (`TEST_DATABASE_URL`) | 6 ejecutados | **56 aprobadas** | 0 |
+| 2 | Sin base (solo simulación de `pg`) | 9 (7 ejecutados, 2 omitidos) | 185 (172 aprobadas, 13 omitidas) | 0 |
+| 2 | Con base real (`TEST_DATABASE_URL`) | 9 ejecutados | **185 aprobadas** | 0 |
 
-Las 2 pruebas de integración crean un usuario temporal, validan login y perfil contra PostgreSQL y
-lo eliminan al terminar. Con `TEST_DATABASE_URL` definida, la suite completa queda en **56/56**.
+Las 13 pruebas de integración (2 de la entrega 1 y 11 de la entrega 2) solo corren con
+`TEST_DATABASE_URL`. Crean sus propios datos (usuario, vehículo y conductor con valores únicos) y los
+borran al terminar. Se corrió tres veces seguidas sobre la misma base y una vez sobre una base solo con
+migraciones (sin seed): **185/185** en todas, y la base quedó con los mismos datos que tenía antes.
 
 ### Casos cubiertos
 
@@ -39,6 +49,9 @@ lo eliminan al terminar. Con `TEST_DATABASE_URL` definida, la suite completa que
 | `tests/dashboard.test.js` | 401/403/400/503, 18 indicadores numéricos, filtros de `servicios-hoy` con parámetros, CORS y JSON mal formado |
 | `tests/app.test.js` | CORS en producción y desarrollo, error de JSON mal formado |
 | `tests/integracion-neon.test.js` | Integración real con PostgreSQL (se omite si no hay `TEST_DATABASE_URL`) |
+| `tests/vehiculos.test.js` (entrega 2) | 62 pruebas: 401/403 en todas las rutas, listado y filtros con parámetros, 404, registro con placa normalizada (`tur-101` → `TUR101`), 409 por placa repetida, 400 por formato de placa, capacidad y estado, los 4 estados, editar, desactivar y reactivar sin borrar |
+| `tests/conductores.test.js` (entrega 2) | 56 pruebas: 401/403, filtros, 404, registro con cédula y licencia normalizadas, las 8 categorías, 409 por documento, por licencia y por `23505` simultáneo, 15 casos de 400 (fecha imposible, categoría, teléfono…), editar solo lo enviado, desactivar sin borrar |
+| `tests/integracion-entrega2.test.js` (entrega 2) | 11 pruebas **contra PostgreSQL real**: login correcto e incorrecto, 401 sin token, crear vehículo, placa repetida escrita distinto (409, sin duplicar en la base), placa inválida, desactivar vehículo sin borrar, crear conductor, documento repetido con puntos (409), licencia repetida con guion (409), fecha imposible (400), desactivar conductor sin borrar |
 
 ## 2. Pruebas manuales
 
@@ -60,10 +73,48 @@ prueba no había servicios. Para validar la consulta se creó una programación 
 (turno Mañana, día lunes), se verificó la respuesta y se eliminó; los datos del seed quedaron
 intactos. Las respuestas completas están en `docs/evidencia/`.
 
-## 3. Vehículos y conductores (RNF-16): API pendiente, base verificada
+### Entrega 2: vehículos y conductores
 
-Los casos de **crear vehículo, placa repetida, documento repetido y licencia repetida** no se
-pueden ejecutar porque **la API de vehículos y conductores no existe todavía**.
+API en `http://localhost:3000` sobre una base limpia con `npm run migrate up`, `npm run seed` y
+`npm run crear-admin` (datos de prueba: 5 vehículos `TUR101`…`TUR105` y 4 conductores). Salvo M-10,
+todas las peticiones llevan el token del administrador. La respuesta completa de cada caso está en
+`docs/evidencia/<ID>-….json` (sin el token).
+
+| ID | Caso | Pasos | Resultado esperado | Resultado obtenido | Fecha | Estado |
+|---|---|---|---|---|---|---|
+| M-10 | Vehículos sin token | `GET /api/admin/vehiculos` sin `Authorization` | 401 | **401** «Acceso no autorizado: debes incluir un token Bearer…» | 2026-11-30 | Aprobado |
+| M-11 | Listar vehículos | `GET /api/admin/vehiculos` | 200 con los vehículos activos | **200** con los 5 vehículos del seed | 2026-11-30 | Aprobado |
+| M-12 | Crear vehículo | `POST /api/admin/vehiculos` con `placa: "lfl-420"`, marca, modelo y capacidad | 201 y la placa guardada como `LFL420` | **201** «Vehículo registrado correctamente.», `placa: "LFL420"` | 2026-11-30 | Aprobado |
+| M-13 | Placa repetida | `POST /api/admin/vehiculos` con `placa: "TUR 101"` (ya existe `TUR101`) | 409 con mensaje que mencione la placa | **409** «Ya existe un vehículo registrado con la placa TUR101. La placa no puede repetirse.» | 2026-11-30 | Aprobado |
+| M-14 | Placa con formato inválido | `POST /api/admin/vehiculos` con `placa: "AB-12"` | 400 explicando el formato | **400** «La placa debe tener 3 letras y 3 números, por ejemplo ABC123…» | 2026-11-30 | Aprobado |
+| M-15 | Desactivar vehículo | `PATCH /api/admin/vehiculos/6/desactivar` | 200, `activo: false`, sin borrar | **200** «Vehículo desactivado correctamente. El registro se conserva en el historial.» | 2026-11-30 | Aprobado |
+| M-16 | Listar conductores | `GET /api/admin/conductores` | 200 con activos e inactivos | **200** con los 4 conductores del seed | 2026-11-30 | Aprobado |
+| M-17 | Crear conductor | `POST /api/admin/conductores` con cédula `1.111.111.150`, licencia `lic-5000`, categoría `c2` | 201 con los datos normalizados | **201** «Conductor registrado correctamente.», `documento: "1111111150"`, `numero_licencia: "LIC5000"`, `categoria_licencia: "C2"` | 2026-11-30 | Aprobado |
+| M-18 | Documento repetido | `POST /api/admin/conductores` con cédula `1.111.111.101` (ya existe) | 409 con mensaje que mencione el documento | **409** «Ya existe un conductor registrado con el documento 1111111101. El documento no puede repetirse.», `campo: "documento"` | 2026-11-30 | Aprobado |
+| M-19 | Licencia repetida | `POST /api/admin/conductores` con licencia `lic-0002` (ya existe `LIC-0002`) | 409 con mensaje que mencione la licencia | **409** «Ya existe un conductor registrado con la licencia LIC0002. El número de licencia no puede repetirse.», `campo: "numero_licencia"` | 2026-11-30 | Aprobado |
+| M-20 | Fecha imposible | `POST /api/admin/conductores` con vencimiento `2027-02-30` | 400 | **400** «La fecha de vencimiento no es una fecha válida.» | 2026-11-30 | Aprobado |
+| M-21 | Desactivar conductor | `PATCH /api/admin/conductores/5/estado` con `{ "estado": "inactivo" }` | 200, sin borrar | **200** «Conductor desactivado correctamente. Su registro se conserva en el historial.» | 2026-11-30 | Aprobado |
+
+## 3. Vehículos y conductores (RNF-16)
+
+### Entrega 2: API y base verificadas
+
+Desde la entrega 2 la API existe (`/api/admin/vehiculos`, PR #16, y `/api/admin/conductores`, PR #20),
+así que RNF-16 se verifica completo, del lado de la API y del lado de la base:
+
+| Caso | API (código y mensaje) | Base de datos |
+|---|---|---|
+| Placa repetida | **409** con la placa en el mensaje (M-13). También si se escribe distinto: `TUR 101`, `tur-101` | No queda duplicada: la prueba de integración cuenta 1 sola fila |
+| Documento repetido | **409** con `campo: "documento"` (M-18), aunque se escriba con puntos | 1 sola fila |
+| Licencia repetida | **409** con `campo: "numero_licencia"` (M-19), aunque se escriba en minúsculas o con guion | 1 sola fila |
+
+Las pruebas que lo comprueban: `tests/vehiculos.test.js`, `tests/conductores.test.js` (base simulada)
+y `tests/integracion-entrega2.test.js` (base real).
+
+### Entrega 1: API pendiente, base verificada
+
+En la entrega 1 los casos de **crear vehículo, placa repetida, documento repetido y licencia repetida**
+no se podían ejecutar porque **la API de vehículos y conductores no existía todavía**.
 
 Verificación hecha el 2026-11-23 sobre todas las ramas del remoto:
 
@@ -165,6 +216,18 @@ Con esa variable, `tests/integracion-neon.test.js` deja de omitirse: crea un usu
 valida login y perfil, y lo elimina. Resultado: **56/56 pruebas aprobadas**. El nombre del archivo
 se mantiene por compatibilidad, pero funciona con cualquier PostgreSQL alcanzable (local o Neon).
 
+**Entrega 2:** con la misma variable también corre `tests/integracion-entrega2.test.js` (11 pruebas
+de vehículos y conductores contra la base real). La base necesita las migraciones; el seed no hace
+falta. Resultado: **185/185 pruebas aprobadas**.
+
+```bash
+# Linux o macOS
+TEST_DATABASE_URL="postgresql://usuario:clave@host:puerto/ecoruta_test" npm test
+```
+
+Para no ensuciar los datos de `dev`, usar la rama `test` de Neon o una base local: las pruebas crean
+y borran sus propios registros, pero si se interrumpen a la mitad pueden dejar alguno.
+
 ## 5. Evidencia
 
 | Archivo | Contenido |
@@ -177,6 +240,7 @@ se mantiene por compatibilidad, pero funciona con cualquier PostgreSQL alcanzabl
 | `docs/evidencia/m-08c-servicios-hoy-vacio-200.json` | Filtro `estado=conflicto` → lista vacía |
 | `docs/evidencia/m-09-rnf16-restricciones.json` | Rechazos `23505` de placa, documento y licencia repetidos |
 | `docs/evidencia/entrega-1/equipo/*.jpg` | 12 capturas de apoyo enviadas por el integrante de ECO-12: demo de los endpoints contra Neon `dev` y consultas de verificación en el SQL Editor |
+| `docs/evidencia/m-10-vehiculos-sin-token-401.json` … `m-21-conductor-desactivado-200.json` | Entrega 2: petición, cuerpo, código esperado, código obtenido y respuesta completa de cada caso M-10 a M-21 (sin el token) |
 
 ### Evidencia de apoyo del equipo
 

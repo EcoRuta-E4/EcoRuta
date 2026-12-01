@@ -17,6 +17,13 @@ Módulo de servidor y API REST para EcoRuta (Seminario de Actualización I · Un
 - La lógica vive en la migración `1795219200015_dashboard-servicios-hoy.sql` (vista `v_rutas_sector` y funciones `fn_programaciones_en_curso`, `fn_servicios_hoy` y `fn_dashboard_resumen`). Antes de probar, ejecuta `npm run migrate up`.
 - **Zona horaria:** "hoy" y "ahora" se calculan en `America/Bogota`. Neon trabaja en UTC y, sin este ajuste, después de las 7:00 p. m. el servidor ya vería el día siguiente.
 
+## 1.2 API de vehículos (ECO-8)
+
+- **RF-07 a RF-09, RNF-04:** CRUD en `backend/src/modules/vehiculos/` sobre la tabla `vehiculos` (`database/migrations/1795219200002_crear-vehiculos.sql`).
+- **Placa única:** antes de validar, la placa se pasa a mayúsculas y se le quitan espacios y guiones (`tur-101`, `TUR 101` y `TUR101` se guardan como `TUR101`). Debe tener el formato `ABC123` (3 letras y 3 números). Si ya existe, la restricción `UNIQUE` de PostgreSQL (`23505`) responde **409 Conflict** en español. Buscar `?buscar=TUR-101` también encuentra `TUR101`.
+- **Estados operativos:** `disponible`, `en_servicio`, `mantenimiento`, `fuera_de_servicio` validados con Zod y `CHECK`.
+- **Desactivación lógica:** desactivar cambia `activo = FALSE` sin eliminar el historial.
+
 ---
 
 ## 2. Puesta en marcha
@@ -49,7 +56,7 @@ npm run dev
 # Iniciar en producción
 npm start
 
-# Ejecutar pruebas automatizadas (56 en total: 54 activas y 2 de integración omitidas sin base)
+# Ejecutar pruebas automatizadas (185 en total: 172 activas y 13 de integración omitidas sin base)
 npm test
 
 # Crear o actualizar el administrador inicial (RF-05)
@@ -78,6 +85,13 @@ npm run migrate up
 | `GET` | `/api/admin/verificar` | Admin (`Bearer` + `admin`) | Valida que el token pertenezca a un usuario con rol `admin`. |
 | `GET` | `/api/admin/dashboard-resumen` | Admin (`Bearer` + `admin`) | Indicadores del dashboard. Todos los valores son `number`. |
 | `GET` | `/api/admin/servicios-hoy` | Admin (`Bearer` + `admin`) | Servicios programados hoy. Filtros opcionales: `zona`, `comuna_id`, `estado`. |
+| `GET` | `/api/admin/vehiculos` | Admin (`Bearer` + `admin`) | Lista vehículos (por defecto activos). Filtros: `estado`, `activo` (`true`/`false`/`todos`), `buscar`. |
+| `GET` | `/api/admin/vehiculos/:id` | Admin (`Bearer` + `admin`) | Consulta el detalle de un vehículo por su `id`. |
+| `POST` | `/api/admin/vehiculos` | Admin (`Bearer` + `admin`) | Registra un vehículo (placa única → 409 si se repite). |
+| `PUT` / `PATCH` | `/api/admin/vehiculos/:id` | Admin (`Bearer` + `admin`) | Edita los datos o el estado de un vehículo. |
+| `PATCH` | `/api/admin/vehiculos/:id/estado` | Admin (`Bearer` + `admin`) | Cambia el estado operativo (`disponible`, `en_servicio`, `mantenimiento`, `fuera_de_servicio`). |
+| `DELETE` / `PATCH` | `/api/admin/vehiculos/:id` o `/desactivar` | Admin (`Bearer` + `admin`) | Desactiva el vehículo (`activo = FALSE`) sin borrar historial. |
+| `PATCH` | `/api/admin/vehiculos/:id/activar` | Admin (`Bearer` + `admin`) | Reactiva un vehículo desactivado (`activo = TRUE`). |
 
 Sin token responden **401**; con un usuario que no es administrador, **403**. Los errores tienen la forma `{ error, mensaje }` y `mensaje` está en español.
 
@@ -163,6 +177,55 @@ Filtros opcionales por query (un valor vacío se ignora):
 - **Turnos nocturnos:** un servicio nocturno aparece en la lista del día en que empieza. A las 3:00 a. m. de ese turno cuenta en `vehiculos_en_ruta`, pero no sale en la tabla del día siguiente.
 - Un filtro inválido responde **400** con `{ error: "Datos inválidos", mensaje, detalles }`.
 
+### Conductores (`/api/admin/conductores`) — ECO-9
+
+CRUD en `backend/src/modules/conductores/` sobre la tabla `conductores`
+(`database/migrations/1795219200003_crear-conductores.sql`). Cumple RF-10 a RF-12 y RNF-04.
+Todas las rutas piden `Bearer` + rol `admin` (401 sin token, 403 si no es admin).
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| `GET` | `/api/admin/conductores` | Lista activos **e** inactivos, ordenados por nombre. Filtros opcionales: `estado` (`activo`, `inactivo`, `todos`), `categoria` (`A1`…`C3`), `buscar` (nombre, documento, licencia o teléfono). |
+| `GET` | `/api/admin/conductores/:id` | Detalle de un conductor. 404 si no existe. |
+| `POST` | `/api/admin/conductores` | Registra un conductor. 201 con `{ mensaje, datos }`. |
+| `PUT` / `PATCH` | `/api/admin/conductores/:id` | Edita solo los campos enviados (al menos uno). |
+| `PATCH` | `/api/admin/conductores/:id/estado` | `{ "estado": "activo" \| "inactivo" }`: activa o desactiva. |
+| `DELETE` | `/api/admin/conductores/:id` | Desactiva (`estado = 'inactivo'`). **No borra** el registro. |
+
+Cuerpo de `POST` (en `PUT`/`PATCH` todos son opcionales):
+
+```json
+{
+  "nombres": "María",
+  "apellidos": "Riascos Hurtado",
+  "documento": "1111111199",
+  "telefono": "3001234567",
+  "numero_licencia": "LIC0099",
+  "categoria_licencia": "C3",
+  "vencimiento_licencia": "2029-03-15",
+  "estado": "activo"
+}
+```
+
+- **Obligatorios:** `nombres`, `apellidos`, `documento`, `numero_licencia`, `categoria_licencia` y
+  `vencimiento_licencia`. `telefono` es opcional y `estado` vale `activo` por defecto.
+- **Documento y licencia únicos (RF-11):** antes de validar, el documento queda solo con dígitos
+  (`1.111.111.101` → `1111111101`) y la licencia en mayúsculas, solo con letras y números
+  (`lic-0099` → `LIC0099`). Antes de guardar se revisa si otro conductor ya tiene ese documento o
+  esa licencia, comparando sin puntos ni guiones (así también detecta datos antiguos, como
+  `LIC-0001` del seed). Si se repite responde **409**:
+  `{ "error": "Documento duplicado", "mensaje": "Ya existe un conductor registrado con el documento 1111111101. El documento no puede repetirse.", "campo": "documento" }`.
+  `campo` es `documento` o `numero_licencia`, para que la pantalla muestre el error junto al
+  campo. La restricción `UNIQUE` de la base sigue siendo la última garantía: si dos personas
+  guardan al mismo tiempo, el error `23505` también responde 409.
+- **Licencia (RF-12):** `categoria_licencia` es una de `A1, A2, B1, B2, B3, C1, C2, C3`.
+  `vencimiento_licencia` es una fecha real `AAAA-MM-DD` entre 2000 y 2100 (por ejemplo,
+  `2027-02-30` se rechaza). Se devuelve siempre como texto `AAAA-MM-DD`, sin hora, para que la zona
+  horaria no la corra un día.
+- **Teléfono:** se quitan espacios, guiones y paréntesis; quedan de 7 a 15 dígitos (puede empezar con `+`).
+- **Errores de validación:** **400** con `{ error: "Datos inválidos", mensaje, detalles: [{ campo, mensaje }] }`.
+- Colección de Thunder Client: `thunder-collection_ecoruta_conductores.json`.
+
 ---
 
 ## 4. Pruebas
@@ -172,19 +235,24 @@ Filtros opcionales por query (un valor vacío se ignora):
 ```bash
 cd backend
 npm install
-npm test            # 54 aprobadas sin base; no necesita base de datos
+npm test            # 172 aprobadas sin base; no necesita base de datos
 npm run test:watch  # modo interactivo
 ```
 
 La capa `pg` se simula con `vi.mock`. Si se define `TEST_DATABASE_URL` con un PostgreSQL alcanzable
-(rama `test` de Neon o base local), se ejecutan además 2 pruebas de integración reales que crean y
-eliminan un usuario temporal: la suite completa queda en **56/56**. Registro de casos, resultados y
-evidencia: [`../docs/pruebas.md`](../docs/pruebas.md).
+(rama `test` de Neon o base local, con las migraciones aplicadas), se ejecutan además 13 pruebas de
+integración reales: login con un usuario temporal (`tests/integracion-neon.test.js`) y vehículos y
+conductores con placa, documento y licencia repetidos (`tests/integracion-entrega2.test.js`). Crean sus
+propios datos y los borran al terminar: la suite completa queda en **185/185**. Registro de casos,
+resultados y evidencia: [`../docs/pruebas.md`](../docs/pruebas.md).
 
-Pendiente por dependencia del backend: pruebas de vehículos y conductores (RNF-16), porque los
-endpoints aún no existen en `Dev`. Las restricciones `UNIQUE` de la base sí están verificadas.
+| Archivo | Qué prueba |
+|---|---|
+| `tests/vehiculos.test.js` | API de vehículos (ECO-8), 62 pruebas |
+| `tests/conductores.test.js` | API de conductores (ECO-9), 56 pruebas |
+| `tests/integracion-entrega2.test.js` | Vehículos y conductores contra la base real (RNF-16), 11 pruebas |
 
 ### Manuales
 
 Puedes importar la colección preconfigurada para Thunder Client en VS Code o Postman desde el archivo:
-`backend/thunder-collection_ecoruta_auth.json`. Incluye el login, los endpoints del dashboard (ECO-12) y los casos 401 y 400. Pega el token del login en el encabezado `Authorization` de cada petición.
+`backend/thunder-collection_ecoruta_auth.json`. Incluye el login, los endpoints del dashboard (ECO-12), el CRUD de vehículos (ECO-8) y los casos 401, 400 y 409. Pega el token del login en el encabezado `Authorization` de cada petición.

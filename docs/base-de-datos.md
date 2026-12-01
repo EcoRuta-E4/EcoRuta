@@ -192,13 +192,74 @@ Las dos sentencias van en una transacción. El mapa lee solo `ultima_posicion`.
 
 `database/seeds/000_geografia.sql` (real): los 104 barrios oficiales de Buenaventura, cada uno con su comuna. Se carga antes que el archivo de prueba y se puede repetir.
 
-`database/seeds/001_datos_prueba.sql` (ficticio): 3 turnos, 5 vehículos (uno por cada estado), 4 conductores, 4 rutas (una suspendida y una sin trazado), puntos de recolección y 2 programaciones para el camión 1 y el camión 2 de la simulación.
+`database/seeds/001_datos_prueba.sql` (ficticio): 3 turnos, 5 vehículos (uno por cada estado), 4 conductores, 4 rutas (una suspendida y una sin trazado), puntos de recolección de ejemplo y 2 programaciones para el camión 1 y el camión 2 de la simulación.
 
 - Es útil para probar las validaciones: TUR104 está en mantenimiento, TUR105 fuera de servicio, el conductor `1111111104` está inactivo, "Ruta 3" suspendida y "Ruta 4" sin trazado.
 - Los trazados son de ejemplo y pueden caer fuera de las calles: se rehacen desde el mapa (ECO-18).
 - Los barrios de las rutas de ejemplo salen del listado oficial (`000_geografia.sql`). Hay dos barrios "Alfonso López": se llaman *Alfonso López Pumarejo* (comuna 3) y *Alfonso López Michelsen* (comuna 12).
 - La comuna 8 tiene 7 barrios según el listado oficial; el mapa agrega "Olímpico", pendiente de confirmar.
 - **El administrador no está en el seed**: se crea con `npm run crear-admin`.
+
+`database/seeds/002_puntos_recoleccion_reales.sql` (real, ECO-37): reemplaza los 5 puntos ficticios de `001_datos_prueba.sql` por **42 puntos de recolección reales** distribuidos en **15 barrios** (empezando por los 8 barrios de las rutas de ejemplo con 3 puntos por barrio). Todas las coordenadas fueron consultadas en OpenStreetMap y validadas dentro de [`frontend/public/geo/zona-urbana.geojson`](../frontend/public/geo/zona-urbana.geojson).
+
+### Fuentes de los puntos de recolección reales (`002_puntos_recoleccion_reales.sql`)
+
+| Barrio (`000_geografia.sql`) | Punto | Coordenadas (`lat, lng`) | Fuente (OpenStreetMap) |
+|---|---|---|---|
+| Bella Vista | Galería de Bellavista | `3.877904, -77.024978` | [OSM node/8723079230](https://www.openstreetmap.org/node/8723079230) (`Galeria de Bellavista`, Calle 1) |
+| Bella Vista | Iglesia de Bellavista | `3.881063, -77.023963` | [OSM node/8680287296](https://www.openstreetmap.org/node/8680287296) (`Iglesis de Bellavista`, Calle 4 x Cra 42) |
+| Bella Vista | Granero Bellavista | `3.880970, -77.022907` | [OSM node/8681062611](https://www.openstreetmap.org/node/8681062611) (`Granero Bellavista`, Calle 4 x Cra 43) |
+| Alberto Lleras | CAI Alberto Lleras Camargo | `3.875618, -77.063032` | [OSM way/1424653779](https://www.openstreetmap.org/way/1424653779) (Nominatim: Calle 1 Sur, Alberto Lleras Camargo) |
+| Alberto Lleras | Esquina Calle 1 con Calle 2 | `3.875804, -77.060620` | [OSM node/913529508](https://www.openstreetmap.org/node/913529508) (Cruce Calle 1 x Calle 2) |
+| Alberto Lleras | Calle 2 sector Alberto Lleras | `3.875913, -77.061641` | [OSM way/85332217](https://www.openstreetmap.org/way/85332217) (Calle 2, Alberto Lleras Camargo) |
+| Kennedy | Sector Norte Kennedy | `3.881091, -77.037471` | [OSM node/1182658565](https://www.openstreetmap.org/node/1182658565) (Nominatim: John Fitzgerald Kennedy) |
+| Kennedy | Sector Oriental Kennedy | `3.880303, -77.037413` | [OSM node/9369452996](https://www.openstreetmap.org/node/9369452996) (Nominatim: John Fitzgerald Kennedy) |
+| Kennedy | Sector Occidental Kennedy | `3.879525, -77.039625` | [OSM node/1182658560](https://www.openstreetmap.org/node/1182658560) (Nominatim: John Fitzgerald Kennedy) |
+| Miraflores | Acceso Sur Miraflores | `3.884869, -77.022837` | [OSM node/7489695504](https://www.openstreetmap.org/node/7489695504) (Nominatim: Miraflores, dentro de perímetro urbano) |
+| Miraflores | Callejón Occidental Miraflores | `3.884757, -77.023501` | [OSM node/9263522113](https://www.openstreetmap.org/node/9263522113) (Nominatim: Miraflores, dentro de perímetro urbano) |
+| Miraflores | Sendero Oriental Miraflores | `3.885757, -77.020866` | [OSM node/13073331371](https://www.openstreetmap.org/node/13073331371) (Nominatim: Miraflores, dentro de perímetro urbano) |
+| El Cristal | Gimnasio Lalaito (Calle 1) | `3.876545, -77.020274` | [OSM node/8723079228](https://www.openstreetmap.org/node/8723079228) (Nominatim: Calle 1, Cristal) |
+| El Cristal | Carrera 48 con Calle 2 Sur | `3.876082, -77.018973` | [OSM node/7489587576](https://www.openstreetmap.org/node/7489587576) (Nominatim: Calle 2 sur, Cristal) |
+| El Cristal | Diagonal 1 Sur con Carrera 48 | `3.876956, -77.018940` | [OSM node/1369532363](https://www.openstreetmap.org/node/1369532363) (Nominatim: Carrera 48, Cristal) |
+| Rockefeller | Vía Secundaria Norte Rockefeller | `3.880743, -77.028223` | [OSM node/1368920465](https://www.openstreetmap.org/node/1368920465) (Nominatim: Rockefeller) |
+| Rockefeller | Vía Residencial Central Rockefeller | `3.879051, -77.028631` | [OSM node/1368920459](https://www.openstreetmap.org/node/1368920459) (Nominatim: Rockefeller) |
+| Rockefeller | Esquina Occidental Rockefeller | `3.878936, -77.029400` | [OSM node/1368920457](https://www.openstreetmap.org/node/1368920457) (Nominatim: Rockefeller) |
+| Santa Cruz | Estación EPA / Colegio Vnb | `3.884194, -77.049381` | [OSM node/9446180020](https://www.openstreetmap.org/node/9446180020) (`Colegio Vnb`, Carrera 24, Santa Cruz) |
+| Santa Cruz | Calle 7 con Carrera 23 | `3.884511, -77.049586` | [OSM node/1200698134](https://www.openstreetmap.org/node/1200698134) (Calle 7 x Carrera 23, Santa Cruz) |
+| Santa Cruz | Carrera 22C con Calle 7 | `3.884506, -77.050260` | [OSM node/889245271](https://www.openstreetmap.org/node/889245271) (Carrera 22c x Calle 7, Santa Cruz) |
+| Alfonso López Pumarejo | Calle 3 con Carrera 19 | `3.875096, -77.063800` | [OSM node/989141084](https://www.openstreetmap.org/node/989141084) (Calle 3 x Carrera 19, Alfonso López Pumarejo) |
+| Alfonso López Pumarejo | Carrera 19 con Calle 1 Sur | `3.875647, -77.063726` | [OSM node/1064900582](https://www.openstreetmap.org/node/1064900582) (Carrera 19 x Calle 1 Sur, Alfonso López Pumarejo) |
+| Alfonso López Pumarejo | Calle 3 con Carrera 20 | `3.874886, -77.063077` | [OSM node/913529457](https://www.openstreetmap.org/node/913529457) (Calle 3 x Carrera 20, Alfonso López Pumarejo) |
+| Centenario | Calle 3 con Carrera 9 | `3.884142, -77.072488` | [OSM node/912656197](https://www.openstreetmap.org/node/912656197) (Calle 3 x Carrera 9, Centenario) |
+| Centenario | Carrera 10 con Calle 4 | `3.883831, -77.071774` | [OSM node/888917251](https://www.openstreetmap.org/node/888917251) (Carrera 10 x Calle 4, Centenario) |
+| Centenario | Calle 3 con Carrera 10 | `3.883652, -77.072076` | [OSM node/912656201](https://www.openstreetmap.org/node/912656201) (Calle 3 x Carrera 10, Centenario) |
+| El Firme | Carrera 14 con Calle 3B | `3.882336, -77.069285` | [OSM node/989295932](https://www.openstreetmap.org/node/989295932) (Carrera 14 x Calle 3B, El Firme) |
+| El Firme | Calle 4 con Carrera 16 | `3.882597, -77.068300` | [OSM node/1064900660](https://www.openstreetmap.org/node/1064900660) (Calle 4 x Carrera 16, El Firme) |
+| El Firme | Carrera 14 con Calle 4 | `3.883016, -77.069298` | [OSM node/888917095](https://www.openstreetmap.org/node/888917095) (Carrera 14 x Calle 4, El Firme) |
+| La Playita | Espacio Humanitario Puente de los Nayeros | `3.876468, -77.068547` | [OSM node/14359722551](https://www.openstreetmap.org/node/14359722551) (Calle 1 Sur, La Playita) |
+| La Playita | Calle 1 con Calle 1 Sur | `3.877537, -77.066873` | [OSM node/5407826984](https://www.openstreetmap.org/node/5407826984) (Calle 1 x Calle 1 Sur, La Playita) |
+| Pascual de Andagoya | Calle 4A con Carrera 21A | `3.881696, -77.060404` | [OSM node/888924177](https://www.openstreetmap.org/node/888924177) (Calle 4A x Carrera 21a, Pascual de Andagoya) |
+| Pascual de Andagoya | Carrera 21 con Calle 4A | `3.881745, -77.061231` | [OSM node/989248806](https://www.openstreetmap.org/node/989248806) (Carrera 21 x Calle 4A, Pascual de Andagoya) |
+| Ciudadela Colpuertos | Calle 3 con Carrera 56A | `3.873957, -77.007604` | [OSM node/1369533385](https://www.openstreetmap.org/node/1369533385) (Calle 3 x Carrera 56A, Ciudadela Colpuertos) |
+| Ciudadela Colpuertos | Carrera 56A con Calle 2 | `3.873156, -77.007849` | [OSM node/5408301516](https://www.openstreetmap.org/node/5408301516) (Carrera 56A x Calle 2, Ciudadela Colpuertos) |
+| Ciudadela Colpuertos | Calle 3 con Carrera 56C | `3.873600, -77.006978` | [OSM node/5408302039](https://www.openstreetmap.org/node/5408302039) (Calle 3 x Carrera 56C, Ciudadela Colpuertos) |
+| Los Laureles | Cancha de Microfútbol Laureles | `3.876160, -77.008112` | [OSM way/1424639528](https://www.openstreetmap.org/way/1424639528) (Carrera 55E, Los Laureles) |
+| Los Laureles | Calle 6 con Carrera 55C | `3.877680, -77.007723` | [OSM node/5408301448](https://www.openstreetmap.org/node/5408301448) (Calle 6 x Carrera 55C, Los Laureles) |
+| Los Laureles | Universidad del Pacífico (Sede Colpuertos) | `3.875185, -77.009912` | [OSM node/8060585129](https://www.openstreetmap.org/node/8060585129) (Carrera 55 / Diagonal 3B, Los Laureles) |
+| Unión de Vivienda | Calle 3Bis con Carrera 80 | `3.869773, -76.987918` | [OSM node/1373715894](https://www.openstreetmap.org/node/1373715894) (Calle 3Bis x Carrera 80, Unión de Vivienda) |
+| Unión de Vivienda | Calle 4 con Carrera 80 | `3.870571, -76.988147` | [OSM node/1371773123](https://www.openstreetmap.org/node/1371773123) (Calle 4 x Carrera 80, Unión de Vivienda) |
+
+### Observaciones detectadas sobre `000_geografia.sql` (sin modificarlo)
+
+Al cruzar `000_geografia.sql` con la nomenclatura registrada en OpenStreetMap se identificaron las siguientes diferencias (anotadas para revisión del equipo):
+
+- `Bella Vista` (comuna 8): en Buenaventura y en los puntos comerciales de OpenStreetMap se escribe en una sola palabra (**Bellavista**).
+- `Doña Cesi` (comuna 9): en OpenStreetMap aparece con **c** (**Doña Ceci**, `node/13094803115`).
+- `Muro Yusty` (comuna 4): en OpenStreetMap figura como **Mario Yusti** (`node/13094802945`).
+- `Matía Mulumba` (comuna 12): en OpenStreetMap figura como **Matia Malumba** (`node/13094851886`).
+- `Puerta del Mar` (comuna 12): en OpenStreetMap aparece como **Puerto del Mar** (`node/13094851865`).
+- `Vientos Libres Norte` / `Vientos Libres Sur` (comunas 2 y 4): en OpenStreetMap aparece unificado en singular como **Viento Libre** (`node/13094660089`).
+- `F. Paula Santander`, `Borrero Olano`, `Alberto Lleras`, `Kennedy`, `Modelo`, `María Eugenia`, `El Cristal`, `Barrio Naval`, `Independencia`, `Las Américas`, `Urbanización Confamar`, `Jorge E. Gaitán`: nombres abreviados respecto a su forma completa en OpenStreetMap (*Francisco de Paula Santander*, *Jorge Borrero Olano*, *Alberto Lleras Camargo*, *John Fitzgerald Kennedy*, *La Modelo*, *María Eugenia Rojas*, *Cristal*, *La Naval*, *La Independencia*, *Américas*, *Confamar*, *Jorge Eliécer Gaitán*).
 
 ## 7. Puesta en marcha
 

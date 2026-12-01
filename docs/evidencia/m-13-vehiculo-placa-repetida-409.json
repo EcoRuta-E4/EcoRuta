@@ -1,0 +1,15 @@
+{
+  "fecha": "2026-12-01T02:02:58.791Z",
+  "peticion": "POST /api/admin/vehiculos",
+  "cuerpo": {
+    "placa": "TUR 101",
+    "marca": "Chevrolet"
+  },
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 409,
+  "estado_obtenido": 409,
+  "respuesta": {
+    "error": "Placa duplicada",
+    "mensaje": "Ya existe un vehículo registrado con la placa TUR101. La placa no puede repetirse."
+  }
+}

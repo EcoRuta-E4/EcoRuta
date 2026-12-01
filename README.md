@@ -161,13 +161,15 @@ npm test            # ejecuta toda la suite
 npm run test:watch  # modo interactivo
 ```
 
-Resultado actual: **56 pruebas aprobadas** contra una base real (54 si se corre sin base; las 2 de integración se omiten).
+Resultado actual: **185 pruebas aprobadas** contra una base real (172 si se corre sin base; las 13 de integración se omiten).
 
 Cubre:
 
 - login correcto e incorrecto, cuenta inactiva, validación de datos y falta de `JWT_SECRET`;
 - rutas del panel sin token (401), token inválido (401) y rol distinto de administrador (403);
 - dashboard: indicadores, servicios de hoy, filtros y 503 cuando faltan migraciones;
+- vehículos: crear, listar, editar, desactivar sin borrar, los 4 estados, placa repetida (409) y formato de placa (400);
+- conductores: crear, listar, editar, desactivar sin borrar, categorías, fecha de vencimiento, documento y licencia repetidos (409);
 - CORS y JSON mal formado.
 
 Con PostgreSQL real (rama `test` de Neon o una base local) para no tocar los datos de `dev`:
@@ -177,11 +179,12 @@ $env:TEST_DATABASE_URL="postgresql://usuario:clave@host:puerto/ecoruta?sslmode=r
 npm test
 ```
 
+Con esa variable corren además las pruebas de integración: el login, y los vehículos y conductores
+con placa, documento y licencia repetidos (RNF-16), contra la base real. Crean sus propios datos y los
+borran al terminar; la base solo necesita las migraciones.
+
 El registro detallado (paso, resultado esperado, resultado obtenido y fecha) está en
 [`docs/pruebas.md`](docs/pruebas.md), con las respuestas guardadas en `docs/evidencia/`.
-Las pruebas de vehículos y conductores (RNF-16) quedan pendientes como API porque esos endpoints
-todavía no existen en `Dev`; la base sí está verificada (rechaza placa, documento y licencia
-duplicados con `23505`).
 
 ## Verificación del acceso administrativo
 
@@ -191,7 +194,7 @@ duplicados con `23505`).
 4. Pulsar «Cerrar sesión»: se borra el token y la aplicación vuelve a `/login`.
 5. Sin sesión, abrir `http://localhost:5173/dashboard`: redirige a `/login` con el aviso «Inicia sesión para continuar».
 
-Las capturas de esta verificación están en [`docs/evidencia/entrega-1/`](docs/evidencia/entrega-1/README.md).
+Las capturas de esta verificación están en [`docs/evidencia/entrega-1/`](docs/evidencia/entrega-1/README.md). Las de vehículos, conductores y el dashboard de la entrega 2 están en [`docs/evidencia/entrega-2/`](docs/evidencia/entrega-2/README.md).
 
 ## URLs públicas
 
@@ -205,7 +208,7 @@ Las credenciales de demostración se envían por Teams el día de cada cierre.
 | Entrega | Contenido | Cierre | Release | Estado |
 |---------|-----------|--------|---------|--------|
 | 1 | Acceso administrativo | lun 23 nov 2026 | `semana-1` | Entregada |
-| 2 | Vehículos, conductores y dashboard | lun 30 nov 2026 | `semana-2` | Pendiente |
+| 2 | Vehículos, conductores y dashboard | lun 30 nov 2026 | `semana-2` | Entregada |
 | 3 | Rutas, mapa y primera URL pública | lun 7 dic 2026 | `semana-3` | Pendiente |
 | 4 | Programación y cierre | lun 14 dic 2026 | `semana-4` | Pendiente |
 

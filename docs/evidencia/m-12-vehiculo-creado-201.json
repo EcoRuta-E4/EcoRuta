@@ -1,0 +1,28 @@
+{
+  "fecha": "2026-12-01T02:02:58.786Z",
+  "peticion": "POST /api/admin/vehiculos",
+  "cuerpo": {
+    "placa": "lfl-420",
+    "numero_interno": "C-06",
+    "marca": "Hino",
+    "modelo": "500",
+    "capacidad_toneladas": 12
+  },
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 201,
+  "estado_obtenido": 201,
+  "respuesta": {
+    "mensaje": "Vehículo registrado correctamente.",
+    "datos": {
+      "id": 6,
+      "placa": "LFL420",
+      "numero_interno": "C-06",
+      "marca": "Hino",
+      "modelo": "500",
+      "capacidad_toneladas": 12,
+      "estado": "disponible",
+      "activo": true,
+      "creado_en": "2026-12-01T02:02:58.784Z"
+    }
+  }
+}

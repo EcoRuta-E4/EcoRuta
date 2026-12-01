@@ -1,0 +1,21 @@
+{
+  "fecha": "2026-12-01T02:02:58.802Z",
+  "peticion": "PATCH /api/admin/vehiculos/6/desactivar",
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 200,
+  "estado_obtenido": 200,
+  "respuesta": {
+    "mensaje": "Vehículo desactivado correctamente. El registro se conserva en el historial.",
+    "datos": {
+      "id": 6,
+      "placa": "LFL420",
+      "numero_interno": "C-06",
+      "marca": "Hino",
+      "modelo": "500",
+      "capacidad_toneladas": 12,
+      "estado": "disponible",
+      "activo": false,
+      "creado_en": "2026-12-01T02:02:58.784Z"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "fecha": "2026-12-01T02:02:58.817Z",
+  "peticion": "POST /api/admin/conductores",
+  "cuerpo": {
+    "nombres": "Otra",
+    "apellidos": "Persona",
+    "documento": "1111111177",
+    "numero_licencia": "lic-0002",
+    "categoria_licencia": "C2",
+    "vencimiento_licencia": "2030-01-01"
+  },
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 409,
+  "estado_obtenido": 409,
+  "respuesta": {
+    "error": "Licencia duplicada",
+    "mensaje": "Ya existe un conductor registrado con la licencia LIC0002. El número de licencia no puede repetirse.",
+    "campo": "numero_licencia"
+  }
+}

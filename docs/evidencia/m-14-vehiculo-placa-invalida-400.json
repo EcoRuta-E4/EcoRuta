@@ -1,0 +1,20 @@
+{
+  "fecha": "2026-12-01T02:02:58.794Z",
+  "peticion": "POST /api/admin/vehiculos",
+  "cuerpo": {
+    "placa": "AB-12"
+  },
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 400,
+  "estado_obtenido": 400,
+  "respuesta": {
+    "error": "Datos inválidos",
+    "mensaje": "La placa debe tener 3 letras y 3 números, por ejemplo ABC123 (también se acepta ABC-123 o ABC 123, y se guarda como ABC123).",
+    "detalles": [
+      {
+        "campo": "placa",
+        "mensaje": "La placa debe tener 3 letras y 3 números, por ejemplo ABC123 (también se acepta ABC-123 o ABC 123, y se guarda como ABC123)."
+      }
+    ]
+  }
+}

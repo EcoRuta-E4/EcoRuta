@@ -1,0 +1,25 @@
+{
+  "fecha": "2026-12-01T02:02:58.819Z",
+  "peticion": "POST /api/admin/conductores",
+  "cuerpo": {
+    "nombres": "Otra",
+    "apellidos": "Persona",
+    "documento": "1111111188",
+    "numero_licencia": "LIC8888",
+    "categoria_licencia": "C2",
+    "vencimiento_licencia": "2027-02-30"
+  },
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 400,
+  "estado_obtenido": 400,
+  "respuesta": {
+    "error": "Datos inválidos",
+    "mensaje": "La fecha de vencimiento no es una fecha válida.",
+    "detalles": [
+      {
+        "campo": "vencimiento_licencia",
+        "mensaje": "La fecha de vencimiento no es una fecha válida."
+      }
+    ]
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "EcoRuta - Conductores (ECO-9)",
+  "collectionId": "ecoruta-conductores-eco-9",
+  "dateExported": "2026-11-28T20:00:00.000Z",
+  "version": "1.1",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "req-conductores-1",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "1. Login (copia el token de la respuesta)",
+      "url": "http://localhost:3000/api/auth/login",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"correo\": \"admin@ecoruta.co\",\n  \"contrasena\": \"TU_CONTRASENA\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-2",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "2. Listar conductores (activos e inactivos) (RF-10)",
+      "url": "http://localhost:3000/api/admin/conductores",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-conductores-3",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "3. Listar solo inactivos",
+      "url": "http://localhost:3000/api/admin/conductores?estado=inactivo",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-conductores-4",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "4. Buscar por nombre y categoría",
+      "url": "http://localhost:3000/api/admin/conductores?buscar=Mosquera&categoria=C2",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-conductores-5",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "5. Detalle del conductor 1",
+      "url": "http://localhost:3000/api/admin/conductores/1",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-conductores-6",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "6. Registrar conductor válido (normaliza cédula, licencia, categoría y teléfono) - 201",
+      "url": "http://localhost:3000/api/admin/conductores",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombres\": \"María\",\n  \"apellidos\": \"Riascos Hurtado\",\n  \"documento\": \"1111111199\",\n  \"telefono\": \"300 123 4567\",\n  \"numero_licencia\": \"lic-0099\",\n  \"categoria_licencia\": \"c3\",\n  \"vencimiento_licencia\": \"2029-03-15\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-7",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "7. Cédula repetida escrita con puntos, 1.111.111.101 (debe dar 409, campo documento) (RF-11)",
+      "url": "http://localhost:3000/api/admin/conductores",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombres\": \"María\",\n  \"apellidos\": \"Riascos Hurtado\",\n  \"documento\": \"1.111.111.101\",\n  \"telefono\": \"300 123 4567\",\n  \"numero_licencia\": \"LIC7777\",\n  \"categoria_licencia\": \"c3\",\n  \"vencimiento_licencia\": \"2029-03-15\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-8",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "8. Licencia repetida, lic-0002 = LIC-0002 del seed (debe dar 409, campo numero_licencia) (RF-11)",
+      "url": "http://localhost:3000/api/admin/conductores",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombres\": \"María\",\n  \"apellidos\": \"Riascos Hurtado\",\n  \"documento\": \"1111111177\",\n  \"telefono\": \"300 123 4567\",\n  \"numero_licencia\": \"lic-0002\",\n  \"categoria_licencia\": \"c3\",\n  \"vencimiento_licencia\": \"2029-03-15\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-9",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "9. Fecha imposible 2027-02-30 (debe dar 400) (RF-12)",
+      "url": "http://localhost:3000/api/admin/conductores",
+      "method": "POST",
+      "sortNum": 90000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombres\": \"María\",\n  \"apellidos\": \"Riascos Hurtado\",\n  \"documento\": \"1111111188\",\n  \"telefono\": \"300 123 4567\",\n  \"numero_licencia\": \"LIC8888\",\n  \"categoria_licencia\": \"c3\",\n  \"vencimiento_licencia\": \"2027-02-30\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-10",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "10. Categoría inexistente D1 (debe dar 400) (RF-12)",
+      "url": "http://localhost:3000/api/admin/conductores",
+      "method": "POST",
+      "sortNum": 100000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombres\": \"María\",\n  \"apellidos\": \"Riascos Hurtado\",\n  \"documento\": \"1111111188\",\n  \"telefono\": \"300 123 4567\",\n  \"numero_licencia\": \"LIC8888\",\n  \"categoria_licencia\": \"D1\",\n  \"vencimiento_licencia\": \"2029-03-15\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-11",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "11. Editar teléfono y vencimiento del conductor 1 (PUT)",
+      "url": "http://localhost:3000/api/admin/conductores/1",
+      "method": "PUT",
+      "sortNum": 110000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"telefono\": \"3009998877\",\n  \"vencimiento_licencia\": \"2029-01-31\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-12",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "12. Editar poniendo la cédula de otro conductor (debe dar 409)",
+      "url": "http://localhost:3000/api/admin/conductores/1",
+      "method": "PUT",
+      "sortNum": 120000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"documento\": \"1111111102\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-13",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "13. Desactivar conductor 4 (no borra) (RF-10)",
+      "url": "http://localhost:3000/api/admin/conductores/4/estado",
+      "method": "PATCH",
+      "sortNum": 130000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"estado\": \"inactivo\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-14",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "14. Activar conductor 4",
+      "url": "http://localhost:3000/api/admin/conductores/4/estado",
+      "method": "PATCH",
+      "sortNum": 140000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"estado\": \"activo\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-conductores-15",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "15. DELETE también solo desactiva",
+      "url": "http://localhost:3000/api/admin/conductores/4",
+      "method": "DELETE",
+      "sortNum": 150000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-conductores-16",
+      "colId": "ecoruta-conductores-eco-9",
+      "containerId": "",
+      "name": "16. Conductor inexistente (debe dar 404)",
+      "url": "http://localhost:3000/api/admin/conductores/999",
+      "method": "GET",
+      "sortNum": 160000,
+      "created": "2026-11-28T20:00:00.000Z",
+      "modified": "2026-11-28T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    }
+  ]
+}

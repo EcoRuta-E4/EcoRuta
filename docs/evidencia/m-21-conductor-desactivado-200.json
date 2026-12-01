@@ -1,0 +1,25 @@
+{
+  "fecha": "2026-12-01T02:02:58.823Z",
+  "peticion": "PATCH /api/admin/conductores/5/estado",
+  "cuerpo": {
+    "estado": "inactivo"
+  },
+  "autorizacion": "Bearer <token del administrador>",
+  "estado_esperado": 200,
+  "estado_obtenido": 200,
+  "respuesta": {
+    "mensaje": "Conductor desactivado correctamente. Su registro se conserva en el historial.",
+    "datos": {
+      "id": 5,
+      "nombres": "Yesica",
+      "apellidos": "Hinestroza Mina",
+      "documento": "1111111150",
+      "telefono": "3112223344",
+      "numero_licencia": "LIC5000",
+      "categoria_licencia": "C2",
+      "vencimiento_licencia": "2030-07-10",
+      "estado": "inactivo",
+      "creado_en": "2026-12-01T02:02:58.810Z"
+    }
+  }
+}
