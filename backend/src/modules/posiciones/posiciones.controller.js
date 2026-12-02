@@ -1,0 +1,63 @@
+import { registrarPosicion } from './posiciones.service.js';
+
+const manejarErrorPosicion = (error, res, next) => {
+  // 23503 = foreign_key_violation (vehículo o programación inexistente por concurrencia)
+  if (error.code === '23503') {
+    const esProgramacion = error.constraint?.includes('programacion');
+    return res.status(404).json({
+      error: esProgramacion ? 'Programación no encontrada' : 'Vehículo no encontrado',
+      mensaje: esProgramacion
+        ? 'No existe una programación registrada con ese identificador.'
+        : 'No existe un vehículo registrado con ese identificador.',
+    });
+  }
+
+  // 23514 = check_violation (rangos de latitud, longitud o velocidad)
+  if (error.code === '23514') {
+    return res.status(400).json({
+      error: 'Datos inválidos',
+      mensaje: 'Las coordenadas o la velocidad no cumplen las restricciones de validación.',
+    });
+  }
+
+  // 42P01 = tabla inexistente
+  if (error.code === '42P01') {
+    return res.status(503).json({
+      error: 'Base de datos desactualizada',
+      mensaje:
+        'La base de datos aún no tiene las tablas de posiciones. Ejecuta "npm run migrate up".',
+    });
+  }
+
+  return next(error);
+};
+
+/**
+ * POST /api/posiciones — Registrar posición actual e historial de un vehículo (RF-28)
+ */
+export const registrar = async (req, res, next) => {
+  try {
+    const resultado = await registrarPosicion(req.body);
+
+    if (resultado.error === 'VEHICULO_NO_ENCONTRADO') {
+      return res.status(404).json({
+        error: 'Vehículo no encontrado',
+        mensaje: `No existe un vehículo registrado con el identificador ${req.body.vehiculo_id}.`,
+      });
+    }
+
+    if (resultado.error === 'PROGRAMACION_NO_ENCONTRADA') {
+      return res.status(404).json({
+        error: 'Programación no encontrada',
+        mensaje: `No existe una programación registrada con el identificador ${req.body.programacion_id}.`,
+      });
+    }
+
+    return res.status(201).json({
+      mensaje: 'Posición registrada correctamente.',
+      datos: resultado.datos,
+    });
+  } catch (error) {
+    return manejarErrorPosicion(error, res, next);
+  }
+};
