@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { SECCIONES } from './nav.js';
 import Icon from './Icon.jsx';
@@ -10,6 +10,7 @@ import avatar from '../assets/avatar.png';
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const [abierto, setAbierto] = useState(false);
   const nombre = user?.nombre || 'Administrador';
@@ -29,7 +30,16 @@ export default function Layout() {
         </div>
         <nav className="sidebar__nav" onClick={() => setAbierto(false)}>
           {SECCIONES.map((s) => (
-            <NavLink key={s.to} to={s.to} className="navlink">
+            <NavLink
+              key={s.to}
+              to={s.to}
+              className={({ isActive }) => {
+                const coincide =
+                  isActive ||
+                  (s.match?.some((pref) => pathname === pref || pathname.startsWith(`${pref}/`)) ?? false);
+                return `navlink${coincide ? ' active' : ''}`;
+              }}
+            >
               <Icon name={s.icon} size={24} />
               <span>{s.label}</span>
             </NavLink>

@@ -129,11 +129,14 @@ export default function DashboardPage() {
           <span className="kpi__d">{activos !== undefined ? `${activos} activos` : ''}{porVencer !== undefined ? ` · ${porVencer} por vencer` : ''}</span>
         </Link>
 
-        <Link to="/barrios" className="kpi">
+        <Link to="/rutas" className="kpi">
           <h3>Rutas Activas</h3>
           <b className="kpi__n">{dash(rutas)}</b>
-          <div className="bar"><i style={{ width: `${pct(rutas, totalRutas) || 55}%`, background: '#1177c4' }} /></div>
-          <span className="kpi__d kpi__d--right">{susp !== undefined && (<><u className="dot dot--idle" />{susp} suspendida{susp === 1 ? '' : 's'}</>)}</span>
+          <div className="bar"><i style={{ width: `${totalRutas !== undefined ? pct(rutas, totalRutas) : 55}%`, background: '#1177c4' }} /></div>
+          <span className="kpi__d">
+            {totalRutas !== undefined ? `${totalRutas} total${totalRutas === 1 ? '' : 'es'}` : ''}
+            {susp !== undefined && (<>{totalRutas !== undefined ? ' · ' : ''}<u className="dot dot--idle" />{susp} suspendida{susp === 1 ? '' : 's'}</>)}
+          </span>
         </Link>
 
         <Link to="/programacion" className="kpi">

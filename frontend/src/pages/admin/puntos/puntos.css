@@ -1,0 +1,199 @@
+/* Puntos de recolección (ECO-19) — estilos del módulo, con la misma línea visual del Mapa de Rutas. */
+.puntos-page {
+  padding: 24px 32px 40px;
+  background-color: #edf1f4;
+  min-height: 100vh;
+}
+
+.puntos-head { margin-bottom: 20px; }
+.puntos-title { margin: 0; font-size: 29px; font-weight: 600; color: #003839; letter-spacing: -0.3px; }
+.puntos-subtitle { margin: 4px 0 0; font-size: 15.5px; color: #5a6e73; max-width: 760px; }
+
+.puntos-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.puntos-panel {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 56, 57, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.puntos-label { font-size: 13px; font-weight: 600; color: #5a6e73; text-transform: uppercase; letter-spacing: 0.4px; }
+.puntos-select,
+.puntos-input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font: inherit;
+  color: var(--teal);
+  background: #f7fafb;
+}
+.puntos-input:focus,
+.puntos-select:focus { outline: 2px solid #9fd3bd; outline-offset: 1px; background: #fff; }
+
+.puntos-resumen { margin: 0; font-size: 14.5px; color: #003839; }
+.puntos-resumen span { color: #5a6e73; }
+
+.puntos-ayuda {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef7f2;
+  color: #0c6d4c;
+  font-size: 14px;
+}
+
+.puntos-form {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #f3c78b;
+  border-radius: 12px;
+  background: #fffaf2;
+}
+.puntos-form-titulo { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; color: #003839; }
+.puntos-coord { margin: 0 0 4px; font-size: 13px; color: #003839; font-variant-numeric: tabular-nums; }
+.puntos-coord span { color: #5a6e73; }
+.puntos-form-acciones { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 4px; }
+
+.puntos-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 11px;
+  background: #0c6d4c;
+  color: #fff;
+  font-weight: 500;
+}
+.puntos-btn--sec { background: #fff; color: #0c6d4c; border: 1px solid #b9d8cb; }
+.puntos-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.puntos-aviso { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.puntos-aviso--ok { background: #d1fae5; color: #065f46; }
+.puntos-aviso--error { background: #fde2e1; color: #9b2c2c; }
+
+.puntos-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 340px; overflow-y: auto; }
+.puntos-lista li { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 11px; padding: 4px 6px 4px 4px; }
+.puntos-lista li.is-inactivo { background: #f6f8f9; }
+.puntos-lista li.is-inactivo strong { color: #7b8c90; text-decoration: line-through; }
+.puntos-vacio { justify-content: center; color: #5a6e73; font-size: 14px; padding: 12px !important; }
+
+.puntos-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  color: #003839;
+}
+.puntos-item:hover { background: #f1f6f7; }
+.puntos-item strong { display: block; font-size: 14px; font-weight: 600; }
+.puntos-item small { display: block; font-size: 12.5px; color: #5a6e73; overflow-wrap: anywhere; }
+.puntos-item .puntos-dot { margin-top: 4px; flex: none; }
+
+.puntos-estado {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid #d6e2e5;
+  border-radius: 8px;
+  background: #fff;
+  color: #0c6d4c;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.puntos-estado:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.puntos-leyenda { list-style: none; margin: auto 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: flex; gap: 14px; font-size: 13px; color: #5a6e73; }
+.puntos-leyenda li { display: flex; align-items: center; gap: 6px; }
+
+.puntos-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #c9d6da; }
+.puntos-dot--activo { background: #0c6d4c; }
+.puntos-dot--inactivo { background: #9aa9ad; }
+.puntos-dot--nuevo { background: #e8890c; }
+
+.puntos-mapa {
+  position: relative;
+  min-height: 600px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 56, 57, 0.06);
+  background: #fff;
+}
+.puntos-mapa-lienzo { height: 100%; min-height: 600px; }
+.puntos-mapa .leaflet-container { cursor: crosshair; }
+.puntos-cargando {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background: #fff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Marcador en forma de gota, dibujado con CSS (ver MapaPuntos.jsx) */
+.puntos-pin {
+  position: relative;
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.puntos-pin::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #fff;
+}
+.puntos-pin--activo { background: #0c6d4c; }
+.puntos-pin--inactivo { background: #9aa9ad; }
+.puntos-pin--nuevo { background: #e8890c; }
+
+.puntos-popup-ref { margin-top: 2px; color: #5a6e73; font-size: 12.5px; max-width: 220px; }
+.puntos-popup-estado { margin-top: 6px; font-size: 12px; font-weight: 600; color: #003839; }
+.puntos-popup-btn {
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: 1px solid #b9d8cb;
+  border-radius: 8px;
+  background: #fff;
+  color: #0c6d4c;
+  font-size: 12.5px;
+}
+
+@media (max-width: 900px) {
+  /* 64px arriba: deja libre el botón del menú, como Vehículos y Conductores */
+  .puntos-page { padding: 64px 16px 32px; }
+  .puntos-grid { grid-template-columns: 1fr; }
+  .puntos-mapa { order: -1; }
+  .puntos-mapa, .puntos-mapa-lienzo { min-height: 420px; }
+  .puntos-lista { max-height: none; }
+}

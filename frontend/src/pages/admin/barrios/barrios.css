@@ -1,0 +1,883 @@
+/* Barrios y Rutas (ECO-17) — mantiene la línea visual de EcoRuta y la disposición de referencia. */
+
+.byr-page {
+  padding: 26px 32px 42px;
+  background-color: #edf1f4;
+  min-height: 100vh;
+  color: var(--teal);
+}
+
+.byr-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.byr-title {
+  margin: 0;
+  font-size: clamp(25px, 2.3vw, 32px);
+  font-weight: 600;
+  color: #003839;
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+}
+
+.byr-subtitle {
+  margin: 4px 0 0;
+  font-size: 16px;
+  color: #5a6e73;
+}
+
+.byr-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.byr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0b6a4a;
+  color: #fff;
+  border: 1.5px solid transparent;
+  border-radius: 11px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(11, 106, 74, 0.22);
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.byr-btn:hover:not(:disabled) {
+  background: #095a3f;
+}
+
+.byr-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.byr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.byr-btn--sec {
+  background: #fff;
+  color: #0b3b3c;
+  border-color: #cfd9dc;
+  box-shadow: 0 2px 8px rgba(11, 59, 60, 0.05);
+}
+
+.byr-btn--sec:hover:not(:disabled) {
+  background: #f3f7f8;
+  border-color: #0b8450;
+}
+
+.byr-btn--sm {
+  padding: 6px 12px;
+  font-size: 13.5px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.byr-btn--peligro {
+  background: #fdf0f0;
+  color: #b3141a;
+  border-color: #e6a7a7;
+  box-shadow: none;
+}
+
+.byr-btn--peligro:hover:not(:disabled) {
+  background: #fbe1e1;
+}
+
+.byr-toast {
+  margin-bottom: 16px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #e5f6ee;
+  border: 1.5px solid #8fd3b2;
+  color: #0b5a3f;
+  font-weight: 500;
+}
+
+/* Barra de filtros superior (Localidad, Comuna, Estado) */
+.byr-filtros-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.byr-sel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1.5px solid #dce4e7;
+  border-radius: 10px;
+  padding: 3px 10px 3px 14px;
+  font-size: 14.5px;
+  color: #4a6064;
+  box-shadow: 0 2px 8px rgba(11, 59, 60, 0.04);
+}
+
+.byr-sel select {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  color: var(--teal);
+  padding: 5px 4px;
+  outline: 0;
+  cursor: pointer;
+}
+
+/* Rejilla principal 2 columnas (Mapa a la izquierda, Rutas + Cobertura a la derecha) */
+.byr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(320px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 22px;
+}
+
+.byr-card {
+  background: #fff;
+  border: 1px solid #e2e9eb;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(11, 59, 60, 0.06);
+  min-width: 0;
+}
+
+/* Tarjeta izquierda del mapa */
+.byr-mapa-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 12px;
+}
+
+.byr-mapa-marco {
+  position: relative;
+  flex: 1;
+  min-height: 430px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e5eef0;
+  border: 1px solid #dce5e8;
+}
+
+.byr-mapa-marco .mapa-trazado {
+  height: 100%;
+  min-height: 430px;
+}
+
+/* Solo en Barrios y Rutas: mueve los controles + / - de Leaflet a la esquina superior derecha */
+.byr-mapa-marco .leaflet-top.leaflet-left {
+  left: auto;
+  right: 12px;
+  top: 12px;
+}
+
+.byr-mapa-marco .leaflet-top.leaflet-left .leaflet-control {
+  margin: 0;
+}
+
+.byr-mapa-overlay {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 600;
+  max-width: calc(100% - 76px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+  border: 1px solid #e2e9eb;
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: 0 8px 24px rgba(11, 59, 60, 0.14);
+}
+
+.byr-mapa-overlay h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #003839;
+}
+
+.byr-mapa-overlay p {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: #4f6469;
+}
+
+.byr-mapa-sin-trazado {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 600;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #f1cf7c;
+  color: #7a4d00;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.byr-mapa-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #f6f9fa;
+  border: 1px solid #e4ecee;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.byr-mapa-datos {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.byr-mapa-dato {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4a6064;
+}
+
+.byr-mapa-dato strong {
+  color: #003839;
+  font-weight: 600;
+}
+
+.byr-mapa-sep {
+  width: 1px;
+  height: 18px;
+  background: #d7e0e3;
+}
+
+.byr-mapa-enlaces {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Columna derecha: 2 tarjetas apiladas */
+.byr-lado {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.byr-panel-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.byr-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.byr-panel-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #003839;
+}
+
+.byr-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f4f7f8;
+  border: 1.5px solid #dce4e7;
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 40px;
+  color: #6f8287;
+}
+
+.byr-search:focus-within {
+  border-color: var(--green2);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(11, 132, 80, 0.12);
+}
+
+.byr-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--teal);
+}
+
+/* Lista de rutas en tarjeta superior derecha */
+.byr-rutas-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.byr-ruta-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+
+.byr-ruta-item:hover {
+  background: #f4f8f7;
+  border-color: #dce7e3;
+}
+
+.byr-ruta-item.is-sel {
+  background: #e8f7ef;
+  border-color: #97d5b7;
+}
+
+.byr-ruta-item__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.byr-ruta-item__info b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #003839;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.byr-ruta-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #5a6e73;
+  flex-wrap: wrap;
+}
+
+.byr-ver-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #0b6a4a;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.byr-ver-link:hover {
+  background: rgba(11, 106, 74, 0.1);
+}
+
+/* Cobertura de barrios en tarjeta inferior derecha */
+.byr-barrios-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.byr-barrio-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid #eef2f3;
+  font-size: 14px;
+}
+
+.byr-barrio-item:last-child {
+  border-bottom: 0;
+}
+
+.byr-barrio-nombre {
+  min-width: 0;
+  flex: 1;
+}
+
+.byr-barrio-nombre strong {
+  display: block;
+  font-weight: 500;
+  color: #003839;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.byr-barrio-nombre small {
+  display: block;
+  font-size: 12px;
+  color: #6b7f84;
+}
+
+.byr-barrio-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.byr-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #dce4e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #365054;
+}
+
+.byr-icon-btn:hover {
+  border-color: #0b8450;
+  color: #0b6a4a;
+  background: #f1f8f5;
+}
+
+.byr-panel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #edf2f3;
+}
+
+.byr-footer-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0b6a4a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.byr-footer-link:hover {
+  text-decoration: underline;
+}
+
+/* Estados y puntos de estado */
+.byr-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.byr-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.byr-dot--ok { background: #1e9f67; }
+.byr-dot--warn { background: #f0a727; }
+.byr-dot--idle { background: #9aa7ab; }
+.byr-dot--danger { background: #d64545; }
+
+.byr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.byr-pill--activa {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.byr-pill--suspendida {
+  background: #fde2e1;
+  color: #9b2c2c;
+}
+
+.byr-pill--recoleccion {
+  background: #e6f3fa;
+  color: #0e5a82;
+}
+
+.byr-pill--barrido {
+  background: #f0edfa;
+  color: #553c9a;
+}
+
+/* Sección inferior: tabla de gestión completa (Rutas y Barrios) */
+.byr-gestion-card {
+  padding: 18px 22px 22px;
+}
+
+.byr-gestion-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.byr-tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #eef3f5;
+  padding: 4px;
+  border-radius: 11px;
+}
+
+.byr-tab {
+  border: 0;
+  background: transparent;
+  color: #4a6064;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.byr-tab.is-active {
+  background: #fff;
+  color: #003839;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(11, 59, 60, 0.08);
+}
+
+.byr-tabla-acciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.byr-vacio {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px 10px;
+  font-size: 14px;
+}
+
+/* Páginas secundarias: Formularios y Detalle de Ruta */
+.byr-migas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14.5px;
+  margin-bottom: 10px;
+}
+
+.byr-migas a:hover {
+  color: var(--green);
+}
+
+.byr-migas span:last-child {
+  color: var(--teal);
+  font-weight: 500;
+}
+
+.byr-form-card {
+  padding: 24px 26px;
+  max-width: 980px;
+}
+
+.byr-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.byr-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.byr-campo--full {
+  grid-column: 1 / -1;
+}
+
+.byr-campo label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #26474a;
+}
+
+.byr-campo label em {
+  color: #b3141a;
+  font-style: normal;
+}
+
+.byr-campo input,
+.byr-campo select,
+.byr-campo textarea {
+  border: 1.5px solid #dbe3e6;
+  background: #f7fafb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--teal);
+  outline: 0;
+}
+
+.byr-campo input:focus,
+.byr-campo select:focus,
+.byr-campo textarea:focus {
+  border-color: var(--green2);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(11, 132, 80, 0.12);
+}
+
+.byr-campo.is-error input,
+.byr-campo.is-error select,
+.byr-campo.is-error textarea {
+  border-color: #ef8e8e;
+  background: #fff5f5;
+}
+
+.byr-campo small {
+  color: #b3141a;
+  font-size: 13px;
+}
+
+.byr-selector-barrios {
+  border: 1.5px solid #dbe3e6;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fafcfd;
+}
+
+.byr-selector-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.byr-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.byr-check-barrio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1.5px solid #e2e9eb;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13.5px;
+}
+
+.byr-check-barrio.is-checked {
+  background: #e8f7ef;
+  border-color: #8fd3b2;
+}
+
+.byr-check-barrio input {
+  width: 16px;
+  height: 16px;
+  accent-color: #0b6a4a;
+  flex-shrink: 0;
+}
+
+.byr-check-barrio span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.byr-check-barrio b {
+  font-weight: 500;
+  color: #003839;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.byr-check-barrio small {
+  color: #6b7f84;
+  font-size: 11.5px;
+}
+
+.byr-form-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #edf2f3;
+}
+
+/* Detalle de ruta (/rutas/:id) */
+.byr-detalle-grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.byr-detalle-info {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.byr-detalle-dl {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.byr-detalle-dl dt {
+  font-size: 12.5px;
+  color: #5a6e73;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.byr-detalle-dl dd {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  color: #003839;
+}
+
+.byr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.byr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #edf5f1;
+  color: #0b4f39;
+  border: 1px solid #c6e6d6;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.byr-detalle-mapa {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.byr-detalle-mapa-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.byr-detalle-mapa-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.byr-detalle-mapa-box {
+  position: relative;
+  min-height: 480px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #dce5e8;
+}
+
+.byr-detalle-mapa-box .mapa-trazado {
+  height: 100%;
+  min-height: 480px;
+}
+
+@media (max-width: 1120px) {
+  .byr-grid,
+  .byr-detalle-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .byr-page {
+    padding: 64px 16px 30px;
+  }
+  .byr-filtros-bar {
+    justify-content: flex-start;
+  }
+  .byr-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

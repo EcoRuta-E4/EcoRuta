@@ -226,6 +226,45 @@ Cuerpo de `POST` (en `PUT`/`PATCH` todos son opcionales):
 - **Errores de validación:** **400** con `{ error: "Datos inválidos", mensaje, detalles: [{ campo, mensaje }] }`.
 - Colección de Thunder Client: `thunder-collection_ecoruta_conductores.json`.
 
+### Puntos de recolección por barrio (`/api/admin/barrios/:id/puntos`) — ECO-19
+
+Módulo `backend/src/modules/puntos/` sobre la tabla `puntos_recoleccion`
+(migración `007`, datos reales en el seed `002_puntos_recoleccion_reales.sql`). Cumple RF-17.
+Todas las rutas piden `Bearer` + rol `admin` (401 sin token, 403 si no es admin).
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| `GET` | `/api/admin/barrios/:id/puntos` | Puntos del barrio, primero los activos y por nombre. Filtro opcional `activo` (`true` por defecto, `false` o `todos`). 404 si el barrio no existe. |
+| `POST` | `/api/admin/barrios/:id/puntos` | Registra un punto en el barrio. 201 con `{ mensaje, datos }`. |
+| `PATCH` | `/api/admin/barrios/:id/puntos/:puntoId` | Edita nombre, referencia o ubicación, o lo activa o desactiva con `{ "activo": false }`. **No borra** el registro. |
+
+Cuerpo de `POST` (en `PATCH` todos son opcionales, pero al menos uno):
+
+```json
+{
+  "nombre": "Esquina del parque",
+  "referencia": "Calle 4 con carrera 42, frente a la iglesia",
+  "latitud": 3.882239,
+  "longitud": -77.070935
+}
+```
+
+- **Obligatorios:** `nombre` (3 a 100 caracteres), `latitud` y `longitud`. `referencia` es opcional
+  (hasta 200 caracteres; vacía se guarda como `null`).
+- **Ubicación:** las coordenadas deben quedar dentro del Distrito de Buenaventura (los mismos límites
+  que usa el trazado de rutas). Si no: **400** "El punto debe quedar dentro del Distrito de Buenaventura.".
+  Para mover un punto con `PATCH` se envían `latitud` y `longitud` juntas.
+- **Nombre único por barrio:** no puede haber dos puntos **activos** con el mismo nombre en el mismo
+  barrio (sin importar mayúsculas). Si se repite responde **409**:
+  `{ "error": "Punto duplicado", "mensaje": "Ya hay un punto activo llamado \"...\" en Centenario. Usa otro nombre.", "campo": "nombre" }`.
+  El nombre de un punto desactivado sí se puede reutilizar.
+- **Barrio desactivado:** no se le pueden agregar puntos (**409** "Barrio inactivo").
+- **Punto de otro barrio:** `PATCH` con un `puntoId` que no pertenece al barrio responde **404**.
+- **Pantalla:** menú "Puntos de recolección" (`/puntos-recoleccion`). Se elige el barrio, el mapa
+  muestra un marcador por punto (con un popup de nombre y referencia) y un clic en el mapa abre el
+  formulario para registrar uno nuevo en ese lugar.
+- Colección de Thunder Client: `thunder-collection_ecoruta_puntos.json`.
+
 ---
 
 ## 4. Pruebas

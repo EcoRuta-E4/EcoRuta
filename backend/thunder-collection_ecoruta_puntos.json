@@ -1,0 +1,239 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "EcoRuta - Puntos de recolección (ECO-19)",
+  "collectionId": "ecoruta-puntos-eco-19",
+  "dateExported": "2026-12-05T15:00:00.000Z",
+  "version": "1.1",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "req-puntos-1",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "1. Login (copia el token de la respuesta)",
+      "url": "http://localhost:3000/api/auth/login",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"correo\": \"admin@ecoruta.co\",\n  \"contrasena\": \"TU_CONTRASENA\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-puntos-2",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "2. Listar puntos activos del barrio 24 (Centenario en una base recién sembrada) (RF-17)",
+      "url": "http://localhost:3000/api/admin/barrios/24/puntos",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-puntos-3",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "3. Listar activos y desactivados",
+      "url": "http://localhost:3000/api/admin/barrios/24/puntos?activo=todos",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-puntos-4",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "4. Registrar un punto (201)",
+      "url": "http://localhost:3000/api/admin/barrios/24/puntos",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Esquina del parque\",\n  \"referencia\": \"Calle 4 con carrera 9, frente a la tienda\",\n  \"latitud\": 3.8838,\n  \"longitud\": -77.0718\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-puntos-5",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "5. Registrar el mismo nombre otra vez (409 Punto duplicado)",
+      "url": "http://localhost:3000/api/admin/barrios/24/puntos",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"esquina del parque\",\n  \"latitud\": 3.884,\n  \"longitud\": -77.072\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-puntos-6",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "6. Punto fuera de Buenaventura (400)",
+      "url": "http://localhost:3000/api/admin/barrios/24/puntos",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Punto en Bogotá\",\n  \"latitud\": 4.711,\n  \"longitud\": -74.0721\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-puntos-7",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "7. Mover un punto (cambia 1 por el id que devolvió el paso 4)",
+      "url": "http://localhost:3000/api/admin/barrios/24/puntos/1",
+      "method": "PATCH",
+      "sortNum": 70000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"latitud\": 3.8841,\n  \"longitud\": -77.0716\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-puntos-8",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "8. Desactivar un punto (no se borra)",
+      "url": "http://localhost:3000/api/admin/barrios/24/puntos/1",
+      "method": "PATCH",
+      "sortNum": 80000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"activo\": false\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-puntos-9",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "9. Activar el punto de nuevo",
+      "url": "http://localhost:3000/api/admin/barrios/24/puntos/1",
+      "method": "PATCH",
+      "sortNum": 90000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"activo\": true\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-puntos-10",
+      "colId": "ecoruta-puntos-eco-19",
+      "containerId": "",
+      "name": "10. Barrio que no existe (404)",
+      "url": "http://localhost:3000/api/admin/barrios/99999/puntos",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-12-05T15:00:00.000Z",
+      "modified": "2026-12-05T15:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    }
+  ]
+}
