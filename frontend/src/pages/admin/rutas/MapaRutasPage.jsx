@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ApiError } from '../../../api/client.js';
 import { guardarTrazado, listarRutas, normalizarTrazado, obtenerRuta } from '../../../api/rutas.js';
 import Icon from '../../../components/Icon.jsx';
@@ -16,7 +17,9 @@ const mensajeDe = (err, porDefecto) => (err instanceof Error && err.message) || 
  * Pantalla del menú "Mapa de Rutas" (/mapa-rutas).
  */
 export default function MapaRutasPage() {
+  const location = useLocation();
   const sesionVencida = useSesionVencida();
+  const rutaInicial = location.state?.rutaId ? String(location.state.rutaId) : '';
   const [rutas, setRutas] = useState([]);
   const [rutaId, setRutaId] = useState('');
   const [ruta, setRuta] = useState(null);
@@ -40,7 +43,8 @@ export default function MapaRutasPage() {
       .then((lista) => {
         if (!activo) return;
         setRutas(lista);
-        if (lista.length > 0) setRutaId(String(lista[0].id));
+        const inicial = lista.find((r) => String(r.id) === rutaInicial) || lista[0];
+        if (inicial) setRutaId(String(inicial.id));
         else setCargando(false);
       })
       .catch((err) => {
@@ -51,7 +55,7 @@ export default function MapaRutasPage() {
     return () => {
       activo = false;
     };
-  }, [manejarError]);
+  }, [manejarError, rutaInicial]);
 
   // Ruta elegida: reconstruye su trazado guardado
   useEffect(() => {
