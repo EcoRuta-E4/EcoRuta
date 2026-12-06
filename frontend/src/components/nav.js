@@ -6,4 +6,6 @@ export const SECCIONES = [
   { to: '/mapa-rutas', label: 'Mapa de Rutas', icon: 'map' },
   { to: '/programacion', label: 'Programación', icon: 'calendar' },
   { to: '/simulacion', label: 'Simulación', icon: 'play' },
+  // Panel ciudadano: moderación de denuncias, foro, jornadas y cuentas de ciudadano
+  { to: '/admin/participacion', label: 'Participación ciudadana', icon: 'leaf' },
 ];

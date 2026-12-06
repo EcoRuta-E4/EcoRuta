@@ -8,6 +8,7 @@ import { serviciosHoySchema } from '../schemas/dashboardSchemas.js';
 import vehiculosRoutes from '../modules/vehiculos/vehiculos.routes.js';
 import barriosRoutes from '../modules/barrios/barrios.routes.js';
 import rutasRoutes from '../modules/rutas/rutas.routes.js';
+import participacionRoutes from '../modules/participacion/participacion.routes.js';
 
 const router = Router();
 
@@ -41,5 +42,8 @@ router.use('/vehiculos', vehiculosRoutes);
 // Barrios o sectores (RF-13) y rutas con su trazado (RF-14 a RF-16)
 router.use('/barrios', barriosRoutes);
 router.use('/rutas', rutasRoutes);
+
+// Panel ciudadano: moderación de denuncias, foro, jornadas y cuentas de ciudadano
+router.use('/participacion', participacionRoutes);
 
 export default router;

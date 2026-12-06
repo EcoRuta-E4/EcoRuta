@@ -1,0 +1,39 @@
+/* Rutas y horarios · lista de barrios y detalle del barrio */
+.cz-barrios { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 700px) { .cz-barrios { grid-template-columns: repeat(2, 1fr); gap: 18px; } }
+@media (min-width: 1000px) { .cz-barrios { grid-template-columns: repeat(3, 1fr); } }
+.cz-barrio-card { position: relative; display: flex; flex-direction: column; gap: 6px; background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: var(--cz-shadow-sm); border: 1px solid transparent; }
+.cz-barrio-card:hover { border-color: #b9d8cb; }
+.cz-barrio-card h3 { margin: 0; font-size: 17px; }
+.cz-barrio-card a { text-decoration: none; }
+.cz-barrio-card a::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+.cz-barrio-card__meta { font-size: 13px; color: var(--cz-muted); }
+.cz-barrio-card__fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; border-top: 1px solid var(--cz-line); padding-top: 10px; margin-top: 4px; }
+.cz-barrio-card__fila b { color: var(--cz-green); }
+.cz-barrio-card__sin { color: var(--cz-muted); }
+.cz-cargar-mas { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 26px; }
+
+/* Detalle */
+.cz-volver { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; font-size: 14px; color: var(--cz-green); text-decoration: none; font-weight: 500; }
+.cz-detalle { display: grid; grid-template-columns: 1fr; gap: 22px; }
+@media (min-width: 1000px) { .cz-detalle { grid-template-columns: 420px 1fr; align-items: start; } }
+.cz-rcard { background: #fff; border-radius: 16px; padding: 18px; box-shadow: var(--cz-shadow-sm); }
+.cz-rcard + .cz-rcard { margin-top: 14px; }
+.cz-rcard__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.cz-rcard h3 { margin: 0; font-size: 17px; }
+.cz-rcard__meta { font-size: 13px; color: var(--cz-muted); }
+.cz-hora { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; border-top: 1px solid var(--cz-line); padding: 10px 0 0; margin: 0; }
+.cz-hora + .cz-hora { border-top: 0; padding-top: 4px; }
+.cz-hora b { color: var(--cz-green); text-align: right; }
+.cz-rcard__acciones { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.cz-proximo { display: flex; gap: 14px; align-items: center; background: linear-gradient(90deg, var(--cz-teal), var(--cz-green)); color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+.cz-proximo__icono { font-size: 28px; }
+.cz-proximo p { margin: 0; font-size: 13px; opacity: 0.9; }
+.cz-proximo b { display: block; font-size: 18px; }
+.cz-puntos { list-style: none; margin: 8px 0 0; padding: 0; }
+.cz-puntos li { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--cz-line); font-size: 14px; }
+.cz-puntos li:first-child { border-top: 0; }
+.cz-puntos li::before { content: ''; flex: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 50%; background: var(--cz-orange); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--cz-orange); }
+.cz-puntos small { display: block; color: var(--cz-muted); }
+.cz-nota-lluvia { margin-top: 16px; font-size: 13px; color: var(--cz-muted); }
+.cz-mapa { border-radius: var(--cz-radius); overflow: hidden; box-shadow: var(--cz-shadow-sm); background: var(--cz-bg); }
