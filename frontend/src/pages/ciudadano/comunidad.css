@@ -1,0 +1,51 @@
+/* Comunidad del panel ciudadano: foro y jornadas. Prefijo cz-. */
+.cz-wrap--angosto { max-width: 820px; }
+.cz-volver { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; font-size: 14px; color: var(--cz-green); text-decoration: none; font-weight: 500; }
+.cz-h3 { font-size: 18px; margin: 22px 0 10px; }
+.cz-m0 { margin: 0; }
+.cz-head > .cz-btn { white-space: nowrap; flex: none; }
+
+/* Filtro por categoría */
+.cz-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.cz-chip { border: 1px solid var(--cz-line); background: #fff; color: var(--cz-teal); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.cz-chip[aria-pressed='true'] { background: var(--cz-green); border-color: var(--cz-green); color: #fff; font-weight: 600; }
+.cz-chip:focus-visible { outline: 3px solid rgba(11, 132, 80, 0.35); outline-offset: 2px; }
+
+/* Categorías del foro: color + texto */
+.cz-cat--consejo { background: #d1fae5; color: #065f46; }
+.cz-cat--pregunta { background: #dbeafe; color: #1e3a8a; }
+.cz-cat--iniciativa { background: #fef3c7; color: #78350f; }
+
+/* Lista del foro */
+.cz-foro { display: grid; gap: 14px; }
+.cz-foro-item { position: relative; background: #fff; border-radius: 16px; box-shadow: var(--cz-shadow-sm); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.cz-foro-item h3 { margin: 0; font-size: 17px; }
+.cz-foro-item__autor { display: flex; align-items: center; gap: 10px; }
+
+/* Detalle */
+.cz-publicacion { background: #fff; border-radius: 20px; box-shadow: var(--cz-shadow); padding: 22px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+@media (min-width: 700px) { .cz-publicacion { padding: 30px 34px; } }
+.cz-publicacion__texto { margin: 0; white-space: pre-line; font-size: 15.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.cz-comentarios { margin-top: 10px; }
+.cz-comentarios__lista { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }
+.cz-comentario { display: flex; gap: 12px; align-items: flex-start; background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: var(--cz-shadow-sm); }
+.cz-comentario__texto { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.cz-link-boton { border: 0; background: none; padding: 0; margin-top: 6px; color: #a12a1f; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.cz-comentar { background: #fff; border-radius: 16px; padding: 16px; box-shadow: var(--cz-shadow-sm); gap: 10px; align-items: flex-start; }
+.cz-comentar .cz-textarea { width: 100%; }
+.cz-comentar-invitacion { background: #fff; border-radius: 14px; padding: 14px 16px; margin: 0; }
+.cz-tarjeta-form { background: #fff; border-radius: 20px; box-shadow: var(--cz-shadow); padding: 20px; margin-top: 18px; }
+@media (min-width: 700px) { .cz-tarjeta-form { padding: 30px 34px; } }
+
+/* Jornadas */
+.cz-jornadas { margin-top: 18px; }
+.cz-jornada { background: #fff; border-radius: 18px; box-shadow: var(--cz-shadow); overflow: hidden; display: flex; flex-direction: column; }
+.cz-jornada img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.cz-jornada__cuerpo { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.cz-jornada h3 { margin: 0; font-size: 17px; }
+.cz-jornada__fecha { margin: 0; color: var(--cz-green); font-weight: 600; font-size: 14px; }
+.cz-jornada__fecha::first-letter { text-transform: uppercase; }
+.cz-jornada__texto { margin: 4px 0 0; white-space: pre-line; font-size: 14px; color: #4d6369; }
+.cz-jornada__pie { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cz-jornadas--pasadas .cz-jornada { opacity: 0.8; }
+.cz-jornadas--pasadas .cz-jornada img { filter: grayscale(0.6); }

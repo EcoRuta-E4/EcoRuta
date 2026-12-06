@@ -10,7 +10,7 @@ Aplicación web para gestionar y consultar la recolección de basura en Buenaven
 
 1. **Panel administrativo (entregas del profesor):** acceso de administrador, vehículos, conductores, barrios, rutas con mapa, turnos y programación, dashboard.
 2. **Simulación de camiones (propia):** dos camiones virtuales recorren el trazado guardado y envían su posición a un endpoint, como lo haría un GPS real.
-3. **Panel ciudadano (propio):** página pública y de solo lectura donde se elige el barrio y se ven rutas, horarios, puntos de recolección y, si hay un servicio en curso, el camión y una hora estimada de paso.
+3. **Panel ciudadano (propio):** página pública donde se elige el barrio y se ven rutas, horarios, puntos de recolección y, si hay un servicio en curso, el camión y una hora estimada de paso. Desde esta versión el ciudadano también puede **crear una cuenta**, publicar denuncias (con foto y ubicación), apoyar las de otros y participar en el foro y las jornadas de limpieza. Las cuentas de ciudadano ya **no están fuera del alcance**: ver [Panel ciudadano y cuentas](#panel-ciudadano-y-cuentas).
 
 ## Integrantes y responsabilidades
 
@@ -96,6 +96,7 @@ Abrir `backend/.env` y cambiar como mínimo:
 - `DATABASE_URL`: la cadena directa de Neon o `postgresql://usuario:contrasena@localhost:5432/ecoruta` si es local.
 - `JWT_SECRET`: cualquier texto largo.
 - `ADMIN_EMAIL` y `ADMIN_PASSWORD`: correo y clave del administrador inicial (la clave con 8 caracteres o más).
+- Opcional, para que lleguen los correos de confirmación y de recuperar contraseña: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CORREO_REMITENTE` y `URL_PUBLICA_FRONTEND` (ver la sección *Correos de la cuenta*).
 
 El `.env` nunca se sube a GitHub (ya está en `.gitignore`).
 
@@ -105,7 +106,7 @@ Todo desde `backend/`:
 
 ```bash
 npm install
-npm run migrate up      # crea las tablas, vistas y funciones (15 migraciones)
+npm run migrate up      # crea las tablas, vistas y funciones (18 migraciones)
 npm run seed            # carga la geografía y los datos de prueba
 npm run crear-admin     # crea o actualiza el administrador del .env
 ```
@@ -149,6 +150,49 @@ Entrar a `http://localhost:5173/login` con el administrador creado en el paso 5.
 | `The DATABASE_URL environment variable is not set` al correr `npm run migrate up` | El `.env` estaba en la raíz del repositorio | Moverlo a `backend/.env` |
 | `Los datos de prueba ya existen` al repetir `npm run seed` | La base ya tenía los datos | `npm run seed -- --reset` |
 | Aviso `SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'` al conectar con Neon | Mensaje de la librería `pg` por usar `sslmode=require` en la cadena | No impide nada; se puede quitar cambiando el final de la cadena a `?sslmode=verify-full` |
+
+## Panel ciudadano y cuentas
+
+El panel ciudadano (`/`) es público: cualquiera consulta rutas, horarios, el mapa en vivo, las denuncias y el foro sin cuenta. Para **publicar** (denuncias, apoyos, publicaciones, comentarios y asistencia a jornadas) hace falta una cuenta de ciudadano, que se crea en `/registro` y se usa en `/ingresar`. El login del administrador (`/login`) no cambia y una cuenta de ciudadano no puede entrar al panel administrativo.
+
+| Ruta | Qué hay |
+|---|---|
+| `/`, `/rutas-horarios`, `/mapa` | Consulta por barrio, horarios, calendario `.ics` y mapa con los camiones simulados |
+| `/denuncias`, `/denuncias/nueva` | Denuncias públicas con filtros; nueva denuncia con foto (máx. 500 KB) y ubicación dentro de Buenaventura (máx. 5 por día) |
+| `/comunidad` | Foro (consejos, preguntas, iniciativas) y jornadas de limpieza |
+| `/mi-cuenta` | Datos del ciudadano, cambio de contraseña, mis denuncias y mis publicaciones |
+| `/verificar-correo`, `/olvide-contrasena`, `/restablecer-contrasena` | Confirmar el correo y recuperar la contraseña con el enlace que llega por correo |
+| `/privacidad` | Política de tratamiento de datos (Ley 1581 de 2012) |
+| `/admin/participacion` | Solo administrador: moderar denuncias (estado, respuesta pública, ocultar), foro, jornadas y cuentas de ciudadano |
+
+En público solo se muestra el nombre corto del autor (nombre e inicial del apellido); nunca su correo, su id ni datos del conductor o del vehículo.
+
+Estados de una denuncia: `pendiente` → `en_revision` o `rechazada`; `en_revision` → `atendida` o `rechazada`; una `atendida` o `rechazada` se puede reabrir a `en_revision`. Cada cambio queda en el historial con el administrador que lo hizo.
+
+Base de datos: migraciones `016_usuarios-rol-ciudadano` (rol, barrio y aceptación de datos en `usuarios`), `017_crear-denuncias` (denuncias, fotos, apoyos e historial) y `018_crear-comunidad` (publicaciones, comentarios, jornadas y asistentes). Todas tienen `-- Down Migration`.
+
+### Correos de la cuenta
+
+Al registrarse, el ciudadano recibe un correo con un enlace para **confirmar su correo**. Hasta confirmarlo puede consultar todo, apoyar denuncias y anotarse en jornadas, pero **no puede publicar** denuncias, publicaciones ni comentarios (la API responde 403 `Correo sin confirmar`); el panel muestra una franja amarilla con el botón *Reenviar correo*. En `/ingresar` está el enlace *¿Olvidaste tu contraseña?*, que envía un enlace para elegir una contraseña nueva.
+
+- **Neon solo guarda los datos**: la migración `019_verificacion-correo` agrega `usuarios.correo_verificado_en` (las cuentas que ya existían quedan confirmadas) y la tabla `tokens_cuenta`. En la tabla se guarda solo el hash SHA-256 de cada enlace; los enlaces son de un solo uso, el de confirmación vence en 24 horas y el de contraseña en 1 hora, y pedir uno nuevo anula el anterior.
+- **Proveedor de correo (desplegado): Brevo por su API HTTP.** El plan gratis permite 300 correos al día. Se pone `BREVO_API_KEY` y `CORREO_REMITENTE` (un remitente validado en Brevo) en las variables de entorno del **backend**, no en Vercel ni en Netlify, que solo sirven el frontend. Se usa la API y no SMTP porque los servicios gratis de Render bloquean los puertos SMTP 465 y 587.
+- **En local también sirve SMTP** (con `nodemailer`), por ejemplo Gmail con una *contraseña de aplicación*: variables `SMTP_*` en `backend/.env`. Si están las dos opciones, se usa la API de Brevo.
+- `URL_PUBLICA_FRONTEND` es la dirección del frontend (la de Vercel o Netlify) que va dentro de los enlaces, y esa misma dirección va en `FRONTEND_URL` para el CORS. Los enlaces abren rutas como `/verificar-correo` directamente; para que no den 404, el frontend trae `public/_redirects` (Netlify) y `vercel.json` (Vercel).
+- **Sin `BREVO_API_KEY` ni `SMTP_HOST`** (desarrollo) no se envía nada: el texto del correo, con el enlace, se imprime en la consola del backend para poder probar el flujo.
+- Las claves van solo en `backend/.env` y en el panel del proveedor; nunca en el repositorio.
+- Rutas: `POST /api/auth/verificar-correo`, `POST /api/auth/reenviar-verificacion` (con sesión), `POST /api/auth/olvide-contrasena` y `POST /api/auth/restablecer-contrasena`. Las dos que envían correo tienen un límite de 5 por hora; `olvide-contrasena` responde lo mismo exista o no el correo.
+
+### Cuentas de prueba (solo desarrollo)
+
+El seed `database/seeds/003_participacion_demo.sql` crea dos ciudadanos de prueba, 6 denuncias en barrios reales, 4 publicaciones con comentarios y 2 jornadas:
+
+| Correo | Contraseña |
+|---|---|
+| `carlos.demo@ecoruta.co` | `Ciudadano123` |
+| `maria.demo@ecoruta.co` | `Ciudadano123` |
+
+**No cargar este seed en producción** (o desactivar esas dos cuentas desde `/admin/participacion` → Ciudadanos).
 
 ## Cómo correr las pruebas
 
@@ -220,4 +264,4 @@ Ramas por tarea y pull requests, cada integrante desde su propia cuenta de GitHu
 
 ## Limitaciones y trabajo pendiente
 
-_Se completa en la entrega 4._ Funciones previstas para el próximo semestre: GPS físico (rastreadores comerciales o Arduino con ESP32) con servidor Traccar, cuentas de ciudadanos con notificaciones, aplicación móvil nativa y hora estimada de paso que considere el tráfico.
+_Se completa en la entrega 4._ Funciones previstas para el próximo semestre: GPS físico (rastreadores comerciales o Arduino con ESP32) con servidor Traccar, notificaciones para los ciudadanos (las cuentas ya existen), aplicación móvil nativa y hora estimada de paso que considere el tráfico.

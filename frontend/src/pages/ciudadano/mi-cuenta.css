@@ -1,0 +1,10 @@
+/* Mi cuenta (/mi-cuenta): datos, contraseña y lo publicado por el ciudadano. */
+.cz-cuenta__head { align-items: center; }
+.cz-cuenta__quien { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.cz-cuenta__quien .cz-h1 { overflow-wrap: anywhere; }
+.cz-cuenta__formularios { display: grid; grid-template-columns: 1fr; gap: 22px; align-items: start; }
+.cz-cuenta__form .cz-h3 { font-size: 18px; margin: 0 0 6px; }
+.cz-cuenta__form .cz-input[readonly] { background: #f2f5f6; color: var(--cz-muted); cursor: not-allowed; }
+.cz-cuenta__form > .cz-btn { justify-self: start; }
+.cz-empty .cz-btn { margin-top: 12px; }
+@media (min-width: 900px) { .cz-cuenta__formularios { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
