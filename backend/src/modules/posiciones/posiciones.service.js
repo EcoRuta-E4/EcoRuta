@@ -114,3 +114,45 @@ export const registrarPosicion = async ({
     cliente.release();
   }
 };
+
+/**
+ * Lista la última posición conocida de cada vehículo (RF-29, RNF-09).
+ * No devuelve ningún dato de personas/conductores (RNF-19).
+ */
+export const listarUltimasPosiciones = async ({ vehiculo_id, minutos } = {}) => {
+  const condiciones = [];
+  const parametros = [];
+
+  if (vehiculo_id !== undefined) {
+    parametros.push(vehiculo_id);
+    condiciones.push(`up.vehiculo_id = $${parametros.length}`);
+  }
+
+  if (minutos !== undefined) {
+    parametros.push(minutos);
+    condiciones.push(`up.registrado_en >= NOW() - ($${parametros.length} * INTERVAL '1 minute')`);
+  }
+
+  const donde = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '';
+  const { rows } = await query(
+    `SELECT up.vehiculo_id,
+            v.placa,
+            v.numero_interno,
+            v.estado AS vehiculo_estado,
+            up.programacion_id,
+            p.ruta_id,
+            r.nombre AS ruta,
+            up.latitud,
+            up.longitud,
+            up.registrado_en
+       FROM ultima_posicion up
+       JOIN vehiculos v ON v.id = up.vehiculo_id
+       LEFT JOIN programaciones p ON p.id = up.programacion_id
+       LEFT JOIN rutas r ON r.id = p.ruta_id
+       ${donde}
+      ORDER BY up.vehiculo_id ASC`,
+    parametros
+  );
+
+  return rows.map(formatearPosicion);
+};
