@@ -289,3 +289,19 @@ Problemas que aparecieron al seguir el README y su solución:
 | `The DATABASE_URL environment variable is not set` al correr `npm run migrate up` | El `.env` estaba en la raíz y los scripts solo lo leen desde `backend/` | Moverlo a `backend/.env`; el README del backend quedó corregido |
 | `Los datos de prueba ya existen` al repetir `npm run seed` | La base ya tenía los datos | `npm run seed -- --reset` (no borra el administrador) |
 | Aviso `SECURITY WARNING` de `pg` al conectar con Neon | La cadena usa `sslmode=require` | No impide nada; se quita con `sslmode=verify-full` |
+
+## ECO-38 · Verificación de la entrega 3
+
+| Paso | Resultado esperado | Resultado obtenido | Fecha (Colombia) |
+|---|---|---|---|
+| Abrir `GET /api/health` de Render y el login de Netlify | API activa y página de login accesible | Ambos HTTP 200. Render devolvió `estado: ok` | 2026-12-06 |
+| Iniciar sesión en la API desde el origen del frontend | HTTP 200, rol de administrador y origen permitido | HTTP 200 con rol `admin` y CORS para el dominio de Netlify. Login y dashboard en las capturas [01](evidencia/entrega-3/01-login-censurado.jpg) y [02](evidencia/entrega-3/02-dashboard.jpg), esta última del 7 de diciembre | 2026-12-06 |
+| Consultar barrios y rutas con la sesión | Listados accesibles | HTTP 200 con 104 barrios y 4 rutas. Listados visibles en la [captura 03](evidencia/entrega-3/03-barrios-rutas.jpg) del 7 de diciembre | 2026-12-06 |
+| Cargar la página del mapa y el perímetro | HTML y GeoJSON disponibles, mapa visible | Ambos HTTP 200. Teselas, perímetro y trazado visibles en la [captura 04](evidencia/entrega-3/04-mapa-ruta-1.jpg) del 7 de diciembre | 2026-12-06 |
+| Consultar dos veces la misma ruta | Mismos puntos en el trazado guardado | HTTP 200 en ambas consultas, con los mismos 5 puntos | 2026-12-06 |
+| Recargar el detalle de Ruta 1 · Centro en Chrome para Android | El trazado guardado se dibuja igual | El trazado volvió a aparecer después de la recarga, según la verificación de Jhon. Ver [captura 05](evidencia/entrega-3/05-mapa-ruta-1-recargado.jpg) | 2026-12-07 |
+| Revisar archivos rastreados de `Dev` y `semana-3` | Sin claves privadas, credenciales de conexión a Neon o Render ni archivos `.env` reales | Solo se vieron plantillas `.env.example` entre los nombres revisados. La búsqueda por patrones de claves de GitHub, Brevo, claves privadas y cadenas de conexión a Neon/Render no arrojó coincidencias. Revisión limitada a esos patrones y versiones | 2026-12-06 |
+| Ejecutar Vitest y Supertest contra PostgreSQL dedicado | Crear 201, listar y editar 200, nombre repetido 409 y una sola fila | 4 casos RF-13 aprobados. Suite completa: 290 aprobadas con PostgreSQL 18.7 local y migraciones aplicadas. La ejecución en la rama de Neon queda pendiente de su conexión de prueba | 2026-12-06 |
+| Ejecutar `npm test` sin `TEST_DATABASE_URL` | Sin fallos; los casos de integración se omiten | 261 aprobadas y 29 omitidas, de 290 | 2026-12-07 |
+
+[Capturas y pasos de reproducción](evidencia/entrega-3/README.md).

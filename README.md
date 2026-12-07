@@ -161,7 +161,7 @@ npm test            # ejecuta toda la suite
 npm run test:watch  # modo interactivo
 ```
 
-Resultado actual: **185 pruebas aprobadas** contra una base real (172 si se corre sin base; las 13 de integración se omiten).
+Resultado al 07/12/2026, sin base: **261 pruebas aprobadas y 29 omitidas (290 en total), 0 fallos**. Las omitidas son las de integración, que solo corren con `TEST_DATABASE_URL` (ver abajo).
 
 Cubre:
 
@@ -170,6 +170,8 @@ Cubre:
 - dashboard: indicadores, servicios de hoy, filtros y 503 cuando faltan migraciones;
 - vehículos: crear, listar, editar, desactivar sin borrar, los 4 estados, placa repetida (409) y formato de placa (400);
 - conductores: crear, listar, editar, desactivar sin borrar, categorías, fecha de vencimiento, documento y licencia repetidos (409);
+- barrios: crear, listar y filtrar por comuna o texto, editar, desactivar sin borrar y nombre repetido (409);
+- rutas: validación del trazado, estados y datos de entrada; puntos de recolección por barrio; posiciones de los camiones con token del dispositivo;
 - CORS y JSON mal formado.
 
 Con PostgreSQL real (rama `test` de Neon o una base local) para no tocar los datos de `dev`:
@@ -188,31 +190,90 @@ El registro detallado (paso, resultado esperado, resultado obtenido y fecha) est
 
 ## Verificación del acceso administrativo
 
-1. Abrir `http://localhost:5173/login`.
-2. Probar una contraseña incorrecta: aparece «Correo o contraseña incorrectos» y no se crea sesión.
-3. Entrar con las credenciales correctas: se abre `/dashboard` con el menú (Vehículos, Conductores, Barrios y Rutas, Mapa de Rutas, Programación y Simulación) y los indicadores del backend.
-4. Pulsar «Cerrar sesión»: se borra el token y la aplicación vuelve a `/login`.
-5. Sin sesión, abrir `http://localhost:5173/dashboard`: redirige a `/login` con el aviso «Inicia sesión para continuar».
+Se puede hacer en la **URL pública** (recomendado para la revisión) o en local, cambiando
+`https://ecoruta-buenaventura.netlify.app` por `http://localhost:5173`.
 
-Las capturas de esta verificación están en [`docs/evidencia/entrega-1/`](docs/evidencia/entrega-1/README.md). Las de vehículos, conductores y el dashboard de la entrega 2 están en [`docs/evidencia/entrega-2/`](docs/evidencia/entrega-2/README.md).
+> El backend usa el plan gratuito de Render, que se apaga tras 15 minutos sin uso. Antes de empezar, abrir
+> https://ecoruta-api-1aju.onrender.com/api/health y esperar unos 50 segundos a que responda `{"estado":"ok"}`.
+
+1. Sin sesión, abrir https://ecoruta-buenaventura.netlify.app/dashboard: redirige a `/login` con el aviso «Inicia sesión para continuar».
+2. Probar una contraseña incorrecta: aparece «Correo o contraseña incorrectos» y no se crea sesión.
+3. Entrar con las credenciales de demostración (se envían por Teams): se abre `/dashboard` con el menú (Vehículos, Conductores, Barrios y Rutas, Mapa de Rutas, Programación y Simulación) y los indicadores reales.
+4. **Barrios y Rutas:** tabla de barrios con su comuna y filtros. Al intentar crear un barrio con un nombre que ya existe aparece «Ya existe un barrio llamado …».
+5. **Rutas:** abrir una ruta y recargar con F5: el trazado guardado se vuelve a dibujar en el mapa.
+6. **Mapa de Rutas** y **Puntos de recolección:** mapa de Buenaventura sin cuadros grises ni imágenes rotas.
+7. Pulsar «Cerrar sesión»: se borra el token y la aplicación vuelve a `/login`.
+
+Evidencia por entrega:
+- [`docs/evidencia/entrega-1/`](docs/evidencia/entrega-1/README.md): acceso administrativo.
+- [`docs/evidencia/entrega-2/`](docs/evidencia/entrega-2/README.md): vehículos, conductores y dashboard.
+- [`docs/evidencia/entrega-3/`](docs/evidencia/entrega-3/README.md): barrios, rutas, mapa y URL pública.
 
 ## URLs públicas
 
-- Frontend: _pendiente (obligatoria desde la entrega 3)_
-- Backend: _pendiente (obligatoria desde la entrega 3)_
+| Parte | Proveedor | URL |
+|---|---|---|
+| Aplicación (frontend) | Netlify | https://ecoruta-buenaventura.netlify.app |
+| API (backend) | Render | https://ecoruta-api-1aju.onrender.com (estado: [`/api/health`](https://ecoruta-api-1aju.onrender.com/api/health)) |
+| Base de datos | Neon (PostgreSQL) | Privada: solo la usa el backend |
 
-Las credenciales de demostración se envían por Teams el día de cada cierre.
+- Las dos URLs salen de la rama `main` y se actualizan solas con cada merge.
+- Los secretos (cadena de conexión de Neon, `JWT_SECRET`, `POSICIONES_TOKEN`) están en las variables de entorno de Render, no en GitHub. En el repositorio solo están los `.env.example`.
+- En producción, el backend solo acepta peticiones del navegador que vengan de la URL de Netlify (CORS con `FRONTEND_URL`).
+- La primera petición después de 15 minutos sin uso tarda unos 50 segundos, mientras Render despierta el servicio.
+- El detalle del despliegue está en [`docs/despliegue.md`](docs/despliegue.md).
+
+Las credenciales de demostración se envían por Teams el día de cada cierre, nunca en GitHub.
+
+### Endpoints principales
+
+Todas las rutas `/api/admin/...` exigen `Authorization: Bearer <token>` de un usuario administrador
+(401 sin token, 403 si no es administrador). Los errores responden `{ error, mensaje }` en español.
+
+| Método | Ruta | Para qué |
+|---|---|---|
+| GET | `/api/health` | Saber si el backend está vivo (público) |
+| POST | `/api/auth/login` | Iniciar sesión y recibir el token |
+| POST | `/api/auth/logout` | Cerrar sesión |
+| GET | `/api/auth/perfil` | Datos del usuario del token |
+| GET | `/api/admin/dashboard-resumen` | Totales del dashboard |
+| GET | `/api/admin/servicios-hoy` | Servicios programados para hoy |
+| GET, POST | `/api/admin/vehiculos` | Listar (`?activo=todos` incluye inactivos) y registrar vehículos |
+| GET, PUT, PATCH | `/api/admin/vehiculos/:id` | Consultar y editar un vehículo |
+| PATCH | `/api/admin/vehiculos/:id/estado` | Cambiar el estado (disponible, en servicio, mantenimiento, fuera de servicio) |
+| PATCH | `/api/admin/vehiculos/:id/desactivar` · `/activar` | Desactivar sin borrar y reactivar |
+| GET, POST | `/api/admin/conductores` | Listar y registrar conductores |
+| GET, PUT, PATCH, DELETE | `/api/admin/conductores/:id` | Consultar, editar y desactivar (DELETE no borra) |
+| PATCH | `/api/admin/conductores/:id/estado` | Activar o inactivar |
+| GET, POST | `/api/admin/barrios` | Listar (filtros `comuna`, `buscar`) y registrar barrios |
+| GET | `/api/admin/barrios/comunas` | Las 12 comunas |
+| GET, PUT, PATCH | `/api/admin/barrios/:id` | Consultar y editar un barrio (`activo: false` lo desactiva) |
+| GET, POST | `/api/admin/barrios/:id/puntos` | Puntos de recolección del barrio |
+| PATCH | `/api/admin/barrios/:id/puntos/:puntoId` | Editar un punto de recolección |
+| GET, POST | `/api/admin/rutas` | Listar y registrar rutas |
+| GET, PUT, PATCH | `/api/admin/rutas/:id` | Consultar y editar una ruta |
+| PATCH | `/api/admin/rutas/:id/estado` | Activar o suspender una ruta |
+| PUT | `/api/admin/rutas/:id/trazado` | Guardar el trazado dibujado en el mapa |
+| POST | `/api/posiciones` | Posición de un camión (token del dispositivo, no de usuario) |
 
 ## Entregas y releases
 
 | Entrega | Contenido | Cierre | Release | Estado |
 |---------|-----------|--------|---------|--------|
-| 1 | Acceso administrativo | lun 23 nov 2026 | `semana-1` | Entregada |
-| 2 | Vehículos, conductores y dashboard | lun 30 nov 2026 | `semana-2` | Entregada |
-| 3 | Rutas, mapa y primera URL pública | lun 7 dic 2026 | `semana-3` | Pendiente |
+| 1 | Acceso administrativo | lun 23 nov 2026 | [`semana-1`](https://github.com/EcoRuta-E4/EcoRuta/releases/tag/semana-1) | Entregada |
+| 2 | Vehículos, conductores y dashboard | lun 30 nov 2026 | [`semana-2`](https://github.com/EcoRuta-E4/EcoRuta/releases/tag/semana-2) | Entregada |
+| 3 | Rutas, mapa y primera URL pública | lun 7 dic 2026 | [`semana-3`](https://github.com/EcoRuta-E4/EcoRuta/releases/tag/semana-3) | Entregada |
 | 4 | Programación y cierre | lun 14 dic 2026 | `semana-4` | Pendiente |
 
 Los cierres son a las 11:59 p. m. y no se aceptan cambios posteriores.
+
+### Correcciones de entregas anteriores
+
+Las entregas 1 y 2 **no tuvieron correcciones** del profesor, así que no hay cambios pendientes de ellas.
+
+Lo de las entregas 1 y 2 se volvió a verificar en la URL pública el 06/12/2026: login, rutas protegidas,
+vehículos, conductores y dashboard responden con datos reales
+([evidencia](docs/evidencia/entrega-3/README.md)).
 
 ## Cómo trabajamos
 
