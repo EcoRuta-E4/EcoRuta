@@ -28,3 +28,6 @@ tmp/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Carpeta local de Netlify (enlace del proyecto)
+.netlify/
