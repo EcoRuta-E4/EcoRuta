@@ -1,0 +1,18 @@
+# Despliegue del frontend en Netlify (ECO-15).
+# El frontend está en la carpeta frontend/; Netlify compila con Vite y publica frontend/dist.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # URL pública del backend en Render (no es un secreto: el navegador la ve igual).
+  VITE_API_URL = "https://ecoruta-api-1aju.onrender.com"
+
+# React Router: cualquier ruta (/dashboard, /vehiculos, ...) carga index.html.
+# (Equivale a frontend/public/_redirects.)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
