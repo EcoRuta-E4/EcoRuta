@@ -1,4 +1,4 @@
-import { registrarPosicion } from './posiciones.service.js';
+import { listarUltimasPosiciones, registrarPosicion } from './posiciones.service.js';
 
 const manejarErrorPosicion = (error, res, next) => {
   // 23503 = foreign_key_violation (vehículo o programación inexistente por concurrencia)
@@ -59,6 +59,18 @@ export const registrar = async (req, res, next) => {
         : 'Posición registrada en el historial. Es anterior a la última conocida, así que la posición actual del camión no cambió.',
       datos: resultado.datos,
     });
+  } catch (error) {
+    return manejarErrorPosicion(error, res, next);
+  }
+};
+
+/**
+ * GET /api/posiciones/ultimas — Consultar la última posición de cada vehículo (RF-29, RNF-09, RNF-19)
+ */
+export const listarUltimas = async (req, res, next) => {
+  try {
+    const datos = await listarUltimasPosiciones(req.consulta);
+    return res.status(200).json({ datos });
   } catch (error) {
     return manejarErrorPosicion(error, res, next);
   }

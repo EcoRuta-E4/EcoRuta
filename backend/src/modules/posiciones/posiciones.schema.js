@@ -209,3 +209,32 @@ export const registrarPosicionSchema = z
       registrado_en: fechaRaw ? new Date(fechaRaw).toISOString() : new Date().toISOString(),
     };
   });
+
+const filtroOpcional = (schema) =>
+  z.preprocess(
+    (valor) => (typeof valor === 'string' && valor.trim() === '' ? undefined : valor),
+    schema.optional()
+  );
+
+/**
+ * Filtros opcionales para GET /api/posiciones/ultimas (RF-29, RNF-09).
+ */
+export const listarUltimasQuerySchema = z.object({
+  vehiculo_id: filtroOpcional(enteroPositivo('vehiculo_id', MENSAJE_VEHICULO)),
+  minutos: filtroOpcional(
+    z.preprocess(
+      (valor) => {
+        if (typeof valor === 'string') {
+          const limpio = valor.trim();
+          if (/^[1-9]\d*$/.test(limpio)) return Number(limpio);
+        }
+        return valor;
+      },
+      z
+        .number({ error: 'El parámetro minutos debe ser un número entero positivo.' })
+        .int('El parámetro minutos debe ser un número entero positivo.')
+        .min(1, 'El parámetro minutos debe ser al menos 1.')
+        .max(10080, 'El parámetro minutos no puede superar 10080 (7 días).')
+    )
+  ),
+});

@@ -118,4 +118,16 @@ describe.skipIf(!cadena)('Posiciones GPS contra PostgreSQL real (ECO-20)', () =>
     });
     expect(res.status).toBe(404);
   });
+
+  it('GET /api/posiciones/ultimas devuelve la última posición del camión sin datos personales', async () => {
+    const res = await request(app).get(`/api/posiciones/ultimas?vehiculo_id=${vehiculoId}`);
+    expect(res.status).toBe(200);
+    expect(res.body.datos).toHaveLength(1);
+    expect(res.body.datos[0]).toMatchObject({
+      vehiculo_id: vehiculoId,
+      placa,
+    });
+    expect(res.body.datos[0].latitud).toBeCloseTo(3.88125, 5);
+    expect(res.body.datos[0].conductor).toBeUndefined();
+  });
 });

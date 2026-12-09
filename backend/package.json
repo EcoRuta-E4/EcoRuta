@@ -11,7 +11,8 @@
     "test:live": "node scripts/test-live-api.js",
     "migrate": "node-pg-migrate -m ../database/migrations",
     "seed": "node scripts/seed.js",
-    "crear-admin": "node scripts/crear-admin.js"
+    "crear-admin": "node scripts/crear-admin.js",
+    "simulador": "node scripts/simulador.js"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,113 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "EcoRuta - Simulación y Posiciones (RF-26 a RF-29)",
+  "collectionId": "ecoruta-simulacion-eco",
+  "dateExported": "2026-12-07T16:30:00.000Z",
+  "version": "1.1",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "req-sim-1",
+      "colId": "ecoruta-simulacion-eco",
+      "containerId": "",
+      "name": "1. Login Admin (copiar token)",
+      "url": "http://localhost:3000/api/auth/login",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-12-07T16:30:00.000Z",
+      "modified": "2026-12-07T16:30:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"correo\": \"admin@ecoruta.co\",\n  \"contrasena\": \"Admin123456*\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-sim-2",
+      "colId": "ecoruta-simulacion-eco",
+      "containerId": "",
+      "name": "2. Iniciar simulación (2 camiones con velocidad configurable)",
+      "url": "http://localhost:3000/api/simulacion/iniciar",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-12-07T16:30:00.000Z",
+      "modified": "2026-12-07T16:30:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{jwt_token}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"velocidad_kmh\": 30,\n  \"bucle\": true\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-sim-3",
+      "colId": "ecoruta-simulacion-eco",
+      "containerId": "",
+      "name": "3. Ver estado de la simulación",
+      "url": "http://localhost:3000/api/simulacion/estado",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-12-07T16:30:00.000Z",
+      "modified": "2026-12-07T16:30:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{jwt_token}}"
+        }
+      ]
+    },
+    {
+      "_id": "req-sim-4",
+      "colId": "ecoruta-simulacion-eco",
+      "containerId": "",
+      "name": "4. Consultar últimas posiciones (GET /api/posiciones/ultimas)",
+      "url": "http://localhost:3000/api/posiciones/ultimas",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-12-07T16:30:00.000Z",
+      "modified": "2026-12-07T16:30:00.000Z",
+      "headers": []
+    },
+    {
+      "_id": "req-sim-5",
+      "colId": "ecoruta-simulacion-eco",
+      "containerId": "",
+      "name": "5. Detener simulación",
+      "url": "http://localhost:3000/api/simulacion/detener",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-12-07T16:30:00.000Z",
+      "modified": "2026-12-07T16:30:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{jwt_token}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{}",
+        "form": []
+      }
+    }
+  ]
+}
