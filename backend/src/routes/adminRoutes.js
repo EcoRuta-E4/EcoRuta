@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { autenticar } from '../middlewares/autenticar.js';
 import { soloAdmin } from '../middlewares/soloAdmin.js';
 import conductoresRoutes from '../modules/conductores/conductores.routes.js';
+import turnosRoutes from '../modules/turnos/turnos.routes.js';
+import programacionesRoutes from '../modules/programaciones/programaciones.routes.js';
 import { validarConsulta } from '../middlewares/validar.js';
 import { obtenerResumen, listarServiciosHoy } from '../controllers/dashboardController.js';
 import { serviciosHoySchema } from '../schemas/dashboardSchemas.js';
@@ -18,6 +20,10 @@ router.use(autenticar, soloAdmin);
 
 // Gestión de conductores con documento y licencia únicos (RF-10 a RF-12)
 router.use('/conductores', conductoresRoutes);
+
+// Turnos (RF-18) y programación del servicio con validaciones y conflictos (RF-19 a RF-21)
+router.use('/turnos', turnosRoutes);
+router.use('/programaciones', programacionesRoutes);
 
 /**
  * Verificar estado y permisos del administrador
