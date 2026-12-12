@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+﻿import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../auth/AuthContext.jsx';
 import ProtectedRoute from '../auth/ProtectedRoute.jsx';
 import Layout from '../components/Layout.jsx';
@@ -19,8 +19,10 @@ import DetalleVehiculoPage from '../pages/admin/vehiculos/DetalleVehiculoPage';
 import SeccionPage from '../pages/admin/SeccionPage';
 import ConductoresPage from '../pages/admin/conductores/ConductoresPage';
 import ConductorPerfilPage from '../pages/admin/conductores/ConductorPerfilPage';
+import TurnosPage from '../pages/admin/turnos/TurnosPage.jsx';
+import ProgramacionesPage from '../pages/admin/programaciones/ProgramacionesPage.jsx';
 
-// Secciones del menú que ya tienen su propia pantalla; las demás muestran SeccionPage.
+// Secciones del menÃº que ya tienen su propia pantalla; las demÃ¡s muestran SeccionPage.
 const CON_PANTALLA = ['/dashboard', '/barrios', '/rutas', '/mapa-rutas', '/puntos-recoleccion', '/vehiculos', '/conductores'];
 
 export default function AppRouter() {
@@ -51,6 +53,8 @@ export default function AppRouter() {
               <Route path="/conductores" element={<ConductoresPage />} />
               <Route path="/conductores/nuevo" element={<ConductorPerfilPage />} />
               <Route path="/conductores/:id" element={<ConductorPerfilPage />} />
+            <Route path="/turnos" element={<TurnosPage />} />
+            <Route path="/programaciones" element={<ProgramacionesPage />} />
               {SECCIONES.filter((s) => !CON_PANTALLA.includes(s.to)).map((s) => (
                 <Route key={s.to} path={s.to} element={<SeccionPage />} />
               ))}
@@ -63,3 +67,4 @@ export default function AppRouter() {
     </BrowserRouter>
   );
 }
+
