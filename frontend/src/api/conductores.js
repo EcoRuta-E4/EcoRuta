@@ -14,8 +14,13 @@ import { apiFetch } from './client.js';
  *   Errores: 400 -> { error, mensaje, detalles: [{ campo, mensaje }] }
  *            409 -> { error, mensaje, campo: 'documento' | 'numero_licencia' }   (RF-11)
  *
+ *   GET    /api/admin/conductores/:id/foto       la imagen (404 si no tiene)
+ *   PUT    /api/admin/conductores/:id/foto       body { foto: { tipo, datos } }  200 -> { mensaje, datos: conductor }
+ *   DELETE /api/admin/conductores/:id/foto       200 -> { mensaje, datos: conductor }
+ *
  *   conductor = { id, nombres, apellidos, documento, telefono, numero_licencia,
- *                 categoria_licencia, vencimiento_licencia: 'AAAA-MM-DD', estado, creado_en }
+ *                 categoria_licencia, vencimiento_licencia: 'AAAA-MM-DD', estado, creado_en,
+ *                 foto_actualizada_en: fecha o null }
  */
 
 const BASE = '/api/admin/conductores';
@@ -56,4 +61,13 @@ export function actualizarConductor(id, datos) {
 
 export function cambiarEstadoConductor(id, estado) {
   return apiFetch(`${BASE}/${id}/estado`, { method: 'PATCH', body: { estado } });
+}
+export const rutaFotoConductor = (id) => `${BASE}/${id}/foto`;
+
+export function subirFotoConductor(id, foto) {
+  return apiFetch(rutaFotoConductor(id), { method: 'PUT', body: { foto: { tipo: foto.tipo, datos: foto.datos } } });
+}
+
+export function quitarFotoConductor(id) {
+  return apiFetch(rutaFotoConductor(id), { method: 'DELETE' });
 }

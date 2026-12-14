@@ -9,7 +9,18 @@ import {
   actualizarConductorSchema,
   cambiarEstadoConductorSchema,
 } from './conductores.schema.js';
-import { listar, obtenerPorId, crear, actualizar, cambiarEstado, desactivar } from './conductores.controller.js';
+import {
+  listar,
+  obtenerPorId,
+  crear,
+  actualizar,
+  cambiarEstado,
+  desactivar,
+  consultarFoto,
+  subirFoto,
+  quitarFoto,
+} from './conductores.controller.js';
+import { subirFotoSchema } from '../fotos/fotos.js';
 
 /**
  * Rutas de conductores, montadas en /api/admin/conductores (RF-10 a RF-12).
@@ -20,6 +31,9 @@ import { listar, obtenerPorId, crear, actualizar, cambiarEstado, desactivar } fr
  *   PUT    /:id             editar (también PATCH /:id)
  *   PATCH  /:id/estado      { estado: 'activo' | 'inactivo' }
  *   DELETE /:id             desactivar (no borra)
+ *   GET    /:id/foto        la imagen (404 si no tiene)
+ *   PUT    /:id/foto        { foto: { tipo, datos } } subir o reemplazar (JPG, PNG o WebP, máx. 500 KB)
+ *   DELETE /:id/foto        quitar la foto
  */
 const router = Router();
 
@@ -38,5 +52,8 @@ router.patch(
   cambiarEstado
 );
 router.delete('/:id', validarParametros(idConductorParamSchema), desactivar);
+router.get('/:id/foto', validarParametros(idConductorParamSchema), consultarFoto);
+router.put('/:id/foto', validarParametros(idConductorParamSchema), validar(subirFotoSchema), subirFoto);
+router.delete('/:id/foto', validarParametros(idConductorParamSchema), quitarFoto);
 
 export default router;

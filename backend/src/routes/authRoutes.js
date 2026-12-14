@@ -5,7 +5,11 @@ import {
   consultarPerfil,
   actualizarPerfil,
   cambiarContrasena,
+  consultarFoto,
+  subirFoto,
+  quitarFoto,
 } from '../controllers/cuentaController.js';
+import { subirFotoSchema } from '../modules/fotos/fotos.js';
 import {
   verificarCorreo,
   reenviarVerificacion,
@@ -48,5 +52,8 @@ router.post('/reenviar-verificacion', limiteCorreos, autenticar, reenviarVerific
 router.get('/perfil', autenticar, consultarPerfil);
 router.put('/perfil', autenticar, validar(actualizarPerfilSchema), actualizarPerfil);
 router.put('/contrasena', autenticar, validar(cambiarContrasenaSchema), cambiarContrasena);
+router.get('/perfil/foto', autenticar, consultarFoto);
+router.put('/perfil/foto', autenticar, validar(subirFotoSchema), subirFoto);
+router.delete('/perfil/foto', autenticar, quitarFoto);
 
 export default router;

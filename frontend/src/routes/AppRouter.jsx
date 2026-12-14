@@ -40,6 +40,7 @@ import ConductorPerfilPage from '../pages/admin/conductores/ConductorPerfilPage'
 import ParticipacionPage from '../pages/admin/participacion/ParticipacionPage.jsx';
 import ProgramacionPage from '../pages/admin/programaciones/ProgramacionPage.jsx';
 import SimulacionPage from '../pages/admin/simulacion/SimulacionPage.jsx';
+import MiCuentaAdminPage from '../pages/admin/cuenta/MiCuentaAdminPage.jsx';
 
 // El mapa carga Leaflet: se descarga solo cuando se abre /mapa
 const MapaPage = lazy(() => import('../pages/ciudadano/MapaPage.jsx'));
@@ -121,6 +122,7 @@ export default function AppRouter() {
               <Route path="/programacion" element={<ProgramacionPage />} />
               <Route path="/simulacion" element={<SimulacionPage />} />
               <Route path="/admin/participacion" element={<ParticipacionPage />} />
+              <Route path="/admin/cuenta" element={<MiCuentaAdminPage />} />
               {SECCIONES.filter((s) => !CON_PANTALLA.includes(s.to)).map((s) => (
                 <Route key={s.to} path={s.to} element={<SeccionPage />} />
               ))}

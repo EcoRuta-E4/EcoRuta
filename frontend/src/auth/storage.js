@@ -39,6 +39,11 @@ export function clearSession() {
   });
 }
 
+/** true si la sesión se abrió sin "Recordar sesión". */
+export function esSesionTemporal() {
+  return safe(() => localStorage.getItem(TEMP) === '1', false);
+}
+
 /** Si la sesión era temporal y se abrió un navegador nuevo, se descarta. */
 export function purgeTemporarySession() {
   safe(() => {

@@ -1,0 +1,16 @@
+/* Botones para subir, cambiar o quitar una foto (Mi cuenta y perfil del conductor) */
+.fotoctl { display: flex; flex-direction: column; gap: 6px; }
+.fotoctl--centrado { align-items: center; text-align: center; }
+.fotoctl__botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.fotoctl__btn {
+  border: 1.5px solid #cfd9dc; background: #fff; color: var(--teal); border-radius: 10px;
+  padding: 6px 12px; font-size: 14px; font-weight: 500;
+}
+.fotoctl__btn:hover:not(:disabled) { border-color: var(--green2); background: #f2f8f5; }
+.fotoctl__btn:disabled { opacity: .6; cursor: not-allowed; }
+.fotoctl__btn--quitar { color: #b3141a; border-color: #ecc4c4; }
+.fotoctl__btn--quitar:hover:not(:disabled) { background: #fdf0f0; border-color: #e6a7a7; }
+.fotoctl__archivo { display: none; }
+.fotoctl__ayuda { color: var(--muted); font-size: 12.5px; }
+.fotoctl__error { color: #b3141a; font-size: 13px; }
+.fotoctl__ok { color: #0b6a4a; font-size: 13px; font-weight: 500; }

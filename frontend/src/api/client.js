@@ -55,3 +55,29 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {})
   }
   return data;
 }
+
+/**
+ * Descarga una imagen que pide sesión (fotos de perfil y de conductores) y la devuelve como Blob.
+ * Las etiquetas <img> no pueden enviar el token, por eso se descarga con fetch.
+ * Devuelve null si no hay foto (404).
+ */
+export async function apiImagen(path) {
+  const token = getToken();
+  let res;
+  try {
+    res = await fetch(`${BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new NetworkError();
+  }
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    throw new ApiError(data?.mensaje || 'No se pudo cargar la foto.', res.status, data);
+  }
+  return res.blob();
+}

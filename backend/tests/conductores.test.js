@@ -85,7 +85,8 @@ describe('GET /api/admin/conductores (RF-10)', () => {
     expect(res.body.datos).toHaveLength(2);
     expect(res.body.datos[0].vencimiento_licencia).toBe('2028-05-30');
     const [sql, params] = query.mock.calls[0];
-    expect(sql).not.toMatch(/WHERE/);
+    // Sin filtros no hay WHERE del listado (la subconsulta de la foto tiene el suyo, dentro de la línea)
+    expect(sql).not.toMatch(/^\s*WHERE/m);
     expect(sql).toMatch(/TO_CHAR\(vencimiento_licencia, 'YYYY-MM-DD'\)/);
     expect(sql).toMatch(/ORDER BY nombres, apellidos, id/);
     expect(params).toEqual([]);
@@ -107,7 +108,7 @@ describe('GET /api/admin/conductores (RF-10)', () => {
   it('estado=todos no filtra por estado', async () => {
     query.mockResolvedValue({ rows: [] });
     await request(app).get('/api/admin/conductores?estado=todos').set('Authorization', admin());
-    expect(query.mock.calls[0][0]).not.toMatch(/WHERE/);
+    expect(query.mock.calls[0][0]).not.toMatch(/^\s*WHERE/m);
   });
 
   it.each(['estado=suspendido', 'categoria=D1', "estado=activo'%20OR%201=1"])(

@@ -148,7 +148,7 @@ Todo desde `backend/`:
 
 ```bash
 npm install
-npm run migrate up      # crea las tablas, vistas y funciones (19 migraciones)
+npm run migrate up      # crea las tablas, vistas y funciones (20 migraciones)
 npm run seed            # carga la geografía y los datos de prueba
 npm run crear-admin     # crea o actualiza el administrador del .env
 ```
@@ -217,6 +217,8 @@ En público solo se muestra el nombre corto del autor (nombre e inicial del apel
 Estados de una denuncia: `pendiente` → `en_revision` o `rechazada`; `en_revision` → `atendida` o `rechazada`; una `atendida` o `rechazada` se puede reabrir a `en_revision`. Cada cambio queda en el historial con el administrador que lo hizo.
 
 Base de datos: migraciones `016_usuarios-rol-ciudadano` (rol, barrio y aceptación de datos en `usuarios`), `017_crear-denuncias` (denuncias, fotos, apoyos e historial) y `018_crear-comunidad` (publicaciones, comentarios, jornadas y asistentes). Todas tienen `-- Down Migration`.
+
+Fotos de perfil y de conductores: la migración `020_fotos-usuarios-conductores` crea `usuario_fotos` y `conductor_fotos`. El administrador sube su foto en **Mi cuenta** (clic en su tarjeta del menú lateral) y la de cada conductor en su perfil. Como las de denuncias, las fotos se guardan en PostgreSQL porque el disco gratuito de Render se borra en cada despliegue. El navegador las recorta cuadradas a 480 px (quedan de unos 10 a 40 KB) y el backend revisa el tipo real del archivo y el máximo de 500 KB. Endpoints: `GET/PUT/DELETE /api/auth/perfil/foto` (cada cuenta, la suya) y `GET/PUT/DELETE /api/admin/conductores/:id/foto` (solo administrador).
 
 ### Correos de la cuenta
 

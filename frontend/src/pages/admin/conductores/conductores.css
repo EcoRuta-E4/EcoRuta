@@ -34,6 +34,7 @@
   background: linear-gradient(145deg, color-mix(in srgb, var(--tono) 78%, #fff), var(--tono));
   border-radius: 12px; width: 52px; height: 52px; font-size: 18px; letter-spacing: .5px;
 }
+.cond-avatar--foto { object-fit: cover; background: #e3ecea; }
 .cond-avatar--lg { width: 132px; height: 132px; border-radius: 18px; font-size: 42px; }
 .cond-avatar--xl { width: 190px; height: 190px; border-radius: 50%; font-size: 62px; box-shadow: 0 10px 30px rgba(11, 59, 60, .15); }
 

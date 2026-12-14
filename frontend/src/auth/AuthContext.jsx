@@ -3,6 +3,7 @@ import { login as apiLogin } from '../api/endpoints.js';
 import { registrarCiudadano } from '../api/cuenta.js';
 import {
   clearSession,
+  esSesionTemporal,
   getToken,
   getUser,
   saveSession,
@@ -19,6 +20,9 @@ purgeExpiredSession();
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => getToken());
   const [user, setUser] = useState(() => getUser());
+  // Cambia cada vez que se sube o se quita la foto de perfil: el menú lateral vuelve a pedirla.
+  const [versionFoto, setVersionFoto] = useState(0);
+  const refrescarFotoPerfil = useCallback(() => setVersionFoto((v) => v + 1), []);
 
   const login = useCallback(async (correo, contrasena, recordar) => {
     const data = await apiLogin(correo, contrasena);
@@ -41,8 +45,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   // Tras editar el perfil, el backend devuelve un token nuevo con el nombre actualizado.
+  // Se conserva el tipo de sesión: si se abrió sin "Recordar sesión", sigue siendo temporal.
   const actualizarSesion = useCallback((nuevoToken, nuevoUsuario) => {
-    saveSession(nuevoToken, nuevoUsuario, true);
+    saveSession(nuevoToken, nuevoUsuario, !esSesionTemporal());
     setToken(nuevoToken);
     setUser(nuevoUsuario);
   }, []);
@@ -74,8 +79,10 @@ export function AuthProvider({ children }) {
       registrar,
       actualizarSesion,
       logout,
+      versionFoto,
+      refrescarFotoPerfil,
     }),
-    [token, user, login, registrar, actualizarSesion, logout],
+    [token, user, login, registrar, actualizarSesion, logout, versionFoto, refrescarFotoPerfil],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

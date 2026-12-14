@@ -50,3 +50,19 @@ export function restablecerContrasena(token, nueva) {
 
 /** Evento del navegador al confirmar el correo: el aviso "confirma tu correo" lo escucha para ocultarse. */
 export const EVENTO_CORREO_VERIFICADO = 'ecoruta:correo-verificado';
+
+/*
+ * Foto de perfil de la cuenta con sesión (migración 1795219200020):
+ *   GET    /api/auth/perfil/foto   -> la imagen (404 si no tiene)
+ *   PUT    /api/auth/perfil/foto   { foto: { tipo, datos } } -> { mensaje, datos: { fotoActualizadaEn } }
+ *   DELETE /api/auth/perfil/foto   -> { mensaje }
+ */
+export const RUTA_FOTO_PERFIL = '/api/auth/perfil/foto';
+
+export function subirFotoPerfil(foto) {
+  return apiFetch(RUTA_FOTO_PERFIL, { method: 'PUT', body: { foto: { tipo: foto.tipo, datos: foto.datos } } });
+}
+
+export function quitarFotoPerfil() {
+  return apiFetch(RUTA_FOTO_PERFIL, { method: 'DELETE' });
+}

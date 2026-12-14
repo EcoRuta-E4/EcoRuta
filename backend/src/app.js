@@ -49,6 +49,8 @@ app.use(
 // Las denuncias pueden traer una foto en base64 (máximo 500 KB): solo esta ruta acepta hasta 1 MB.
 // Va antes del lector general, que ya no vuelve a leer un cuerpo leído.
 app.post('/api/denuncias', express.json({ limit: '1mb' }));
+// Lo mismo para la foto de perfil y la de los conductores (migración 1795219200020)
+app.put(['/api/auth/perfil/foto', '/api/admin/conductores/:id/foto'], express.json({ limit: '1mb' }));
 app.use(express.json());
 
 // Endpoint de verificación de salud

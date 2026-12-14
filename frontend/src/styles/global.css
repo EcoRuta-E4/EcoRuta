@@ -116,6 +116,7 @@ a { color: inherit; text-decoration: none; }
 .sidebar__user div { flex: 1; min-width: 0; }
 .sidebar__user b { display: block; font-size: 17px; font-weight: 500; }
 .sidebar__user span { font-size: 14px; opacity: .8; }
+.sidebar__user:hover, .sidebar__user.active { border-color: rgba(185,240,211,.55); background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(0,0,0,.18)); }
 .sidebar__logout { display: flex; align-items: center; gap: 16px; border: 0; background: none; color: #fff; font-size: 18px; padding: 8px 20px; }
 .sidebar__logout:hover { color: #b9f0d3; }
 /* Pantallas bajas: menú más compacto para que el faro no se recorte */

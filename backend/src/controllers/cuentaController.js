@@ -2,15 +2,17 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { query } from '../config/db.js';
 import { enviarVerificacion } from './correoController.js';
+import { borrarFoto, enviarFoto, fotoRevisada, guardarFoto, leerFoto, responderSinFoto } from '../modules/fotos/fotos.js';
 
 // Costo de bcrypt para contraseñas nuevas (RNF-01)
 const COSTO_BCRYPT = 12;
 
 const SELECT_PERFIL = `
   SELECT u.id, u.nombre, u.correo, u.rol, u.activo, u.creado_en, u.barrio_id, u.correo_verificado_en,
-         b.nombre AS barrio_nombre
+         b.nombre AS barrio_nombre, uf.actualizado_en AS foto_actualizada_en
     FROM usuarios u
     LEFT JOIN barrios b ON b.id = u.barrio_id
+    LEFT JOIN usuario_fotos uf ON uf.usuario_id = u.id
    WHERE u.id = $1`;
 
 const formatearPerfil = (fila) => ({
@@ -22,6 +24,8 @@ const formatearPerfil = (fila) => ({
   barrioNombre: fila.barrio_nombre ?? null,
   correoVerificado: Boolean(fila.correo_verificado_en),
   creadoEn: fila.creado_en,
+  // Fecha de la foto de perfil (null si no tiene): la pantalla la usa para saber si pedirla y refrescarla.
+  fotoActualizadaEn: fila.foto_actualizada_en ?? null,
 });
 
 /** Firma el JWT igual que el login: { id, nombre, correo, rol }. */
@@ -155,6 +159,46 @@ export const cambiarContrasena = async (req, res, next) => {
     const hash = await bcrypt.hash(req.body.nueva, COSTO_BCRYPT);
     await query('UPDATE usuarios SET contrasena_hash = $1 WHERE id = $2', [hash, req.usuario.id]);
     return res.status(200).json({ mensaje: 'Contraseña actualizada correctamente.' });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// ---------- Foto de perfil (/api/auth/perfil/foto): cada quien solo la suya (id del token) ----------
+
+/** GET /api/auth/perfil/foto -> la imagen, o 404 si no tiene */
+export const consultarFoto = async (req, res, next) => {
+  try {
+    const fila = await leerFoto('usuario', req.usuario.id);
+    if (!fila) return responderSinFoto(res, 'Tu cuenta no tiene foto de perfil.');
+    return enviarFoto(res, fila);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/** PUT /api/auth/perfil/foto { foto: { tipo, datos } } -> crea o reemplaza la foto */
+export const subirFoto = async (req, res, next) => {
+  try {
+    const foto = fotoRevisada(req, res);
+    if (!foto) return undefined;
+    const actualizadoEn = await guardarFoto('usuario', req.usuario.id, foto);
+    return res.status(200).json({ mensaje: 'Foto de perfil actualizada.', datos: { fotoActualizadaEn: actualizadoEn } });
+  } catch (error) {
+    // 23503: la cuenta del token ya no existe
+    if (error.code === '23503') {
+      return res.status(404).json({ error: 'Cuenta no encontrada', mensaje: 'Tu cuenta ya no existe.' });
+    }
+    return next(error);
+  }
+};
+
+/** DELETE /api/auth/perfil/foto -> quita la foto (vuelve la imagen por defecto) */
+export const quitarFoto = async (req, res, next) => {
+  try {
+    const habia = await borrarFoto('usuario', req.usuario.id);
+    if (!habia) return responderSinFoto(res, 'Tu cuenta no tenía foto de perfil.');
+    return res.status(200).json({ mensaje: 'Foto de perfil eliminada.', datos: { fotoActualizadaEn: null } });
   } catch (error) {
     return next(error);
   }

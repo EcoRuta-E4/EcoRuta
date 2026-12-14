@@ -1,9 +1,12 @@
 import { query } from '../../config/db.js';
 
+// foto_actualizada_en: fecha de la foto (null si no tiene). La imagen va aparte, en GET /:id/foto,
+// para que el listado no cargue los bytes de todas las fotos.
 // vencimiento_licencia se devuelve como texto 'AAAA-MM-DD' (TO_CHAR) para que la zona horaria
 // no corra la fecha un día: Neon trabaja en UTC y Buenaventura en UTC-5.
 const COLUMNAS_CONDUCTOR = `id, nombres, apellidos, documento, telefono, numero_licencia, categoria_licencia,
-  TO_CHAR(vencimiento_licencia, 'YYYY-MM-DD') AS vencimiento_licencia, estado, creado_en`;
+  TO_CHAR(vencimiento_licencia, 'YYYY-MM-DD') AS vencimiento_licencia, estado, creado_en,
+  (SELECT f.actualizado_en FROM conductor_fotos f WHERE f.conductor_id = conductores.id) AS foto_actualizada_en`;
 
 // Lista blanca de columnas modificables en UPDATE (evita inyección en nombres de campo).
 const CAMPOS_ACTUALIZABLES = [

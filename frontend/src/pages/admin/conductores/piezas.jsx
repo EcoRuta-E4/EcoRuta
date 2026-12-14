@@ -1,9 +1,16 @@
 import { iniciales } from './utilidades.js';
+import { rutaFotoConductor } from '../../../api/conductores.js';
+import useFotoProtegida from '../../../components/fotos/useFotoProtegida.js';
 
 const TONOS = ['#0b6a4a', '#0b3b3c', '#1177c4', '#8a5a00', '#6b4fa0', '#b3541a'];
 
+// Muestra la foto del conductor si tiene (se pide con el token); si no, sus iniciales.
 export function Avatar({ conductor, tamano = 'md' }) {
   const tono = TONOS[(Number(conductor?.id) || 0) % TONOS.length];
+  const foto = useFotoProtegida(conductor?.id ? rutaFotoConductor(conductor.id) : null, conductor?.foto_actualizada_en || null);
+  if (foto) {
+    return <img className={`cond-avatar cond-avatar--${tamano} cond-avatar--foto`} src={foto} alt="" />;
+  }
   return (
     <span className={`cond-avatar cond-avatar--${tamano}`} style={{ '--tono': tono }} aria-hidden="true">
       {iniciales(conductor)}

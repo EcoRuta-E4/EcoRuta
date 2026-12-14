@@ -126,8 +126,13 @@ erDiagram
 | 13 | `…013_vistas-y-funciones` | Vistas del dashboard y función de conflictos | RF-21 a RF-24 |
 | 14 | `…014_crear-localidades-comunas` | `localidades` (2) y `comunas` (12); `barrios.comuna_id` reemplaza la columna de texto `comuna` | RF-13, RF-31 |
 | 15 | `…015_dashboard-servicios-hoy` | Vista `v_rutas_sector` y funciones `fn_programaciones_en_curso`, `fn_servicios_hoy` y `fn_dashboard_resumen` (hora de `America/Bogota`) | RF-22 a RF-24 |
+| 16 | `…016_usuarios-rol-ciudadano` | Rol `ciudadano`, barrio y aceptación de datos en `usuarios` | Panel ciudadano |
+| 17 | `…017_crear-denuncias` | Denuncias, sus fotos (BYTEA), apoyos e historial | Panel ciudadano |
+| 18 | `…018_crear-comunidad` | Publicaciones, comentarios, jornadas y asistentes | Panel ciudadano |
+| 19 | `…019_verificacion-correo` | `usuarios.correo_verificado_en` y `tokens_cuenta` | Correos de la cuenta |
+| 20 | `…020_fotos-usuarios-conductores` | `usuario_fotos` (foto de perfil de cada cuenta) y `conductor_fotos` (foto de cada conductor): una por dueño, BYTEA de máximo 500 KB, JPG, PNG o WebP | Mi cuenta y conductores |
 
-Todas tienen sección `-- Down Migration`; se probó aplicar las 15, deshacerlas todas y volver a aplicarlas.
+Todas tienen sección `-- Down Migration`; se probó aplicar las 15 primeras, deshacerlas todas y volver a aplicarlas. La 020 se probó aplicar, deshacer y volver a aplicar en una rama de prueba de Neon (14 dic 2026).
 
 ## 4. Reglas que garantiza la base de datos
 

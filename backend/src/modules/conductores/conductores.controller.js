@@ -5,6 +5,7 @@ import {
   crearConductor,
   actualizarConductor,
 } from './conductores.service.js';
+import { borrarFoto, enviarFoto, fotoRevisada, guardarFoto, leerFoto, responderSinFoto } from '../fotos/fotos.js';
 
 const responderNoEncontrado = (res) =>
   res.status(404).json({
@@ -158,5 +159,51 @@ export const desactivar = async (req, res, next) => {
     });
   } catch (error) {
     return manejarErrorConductor(error, res, next);
+  }
+};
+
+// ---------- Foto del conductor (/api/admin/conductores/:id/foto) ----------
+
+/** GET /:id/foto -> la imagen, o 404 si el conductor no existe o no tiene foto */
+export const consultarFoto = async (req, res, next) => {
+  try {
+    const fila = await leerFoto('conductor', req.parametros.id);
+    if (!fila) return responderSinFoto(res, 'Este conductor no tiene foto.');
+    return enviarFoto(res, fila);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/** PUT /:id/foto { foto: { tipo, datos } } -> crea o reemplaza la foto */
+export const subirFoto = async (req, res, next) => {
+  try {
+    const conductor = await obtenerConductorPorId(req.parametros.id);
+    if (!conductor) return responderNoEncontrado(res);
+    const foto = fotoRevisada(req, res);
+    if (!foto) return undefined;
+    const actualizadoEn = await guardarFoto('conductor', conductor.id, foto);
+    return res.status(200).json({
+      mensaje: 'Foto del conductor actualizada.',
+      datos: { ...conductor, foto_actualizada_en: actualizadoEn },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/** DELETE /:id/foto -> quita la foto (vuelven las iniciales) */
+export const quitarFoto = async (req, res, next) => {
+  try {
+    const conductor = await obtenerConductorPorId(req.parametros.id);
+    if (!conductor) return responderNoEncontrado(res);
+    const habia = await borrarFoto('conductor', conductor.id);
+    if (!habia) return responderSinFoto(res, 'Este conductor no tenía foto.');
+    return res.status(200).json({
+      mensaje: 'Foto del conductor eliminada.',
+      datos: { ...conductor, foto_actualizada_en: null },
+    });
+  } catch (error) {
+    return next(error);
   }
 };

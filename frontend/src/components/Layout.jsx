@@ -7,9 +7,13 @@ import logoBlanco from '../assets/logo-ecoruta-blanco.png';
 import escudo from '../assets/escudo-buenaventura.png';
 import faro from '../assets/faro.png';
 import avatar from '../assets/avatar.png';
+import { RUTA_FOTO_PERFIL } from '../api/cuenta.js';
+import useFotoProtegida from './fotos/useFotoProtegida.js';
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user, logout, versionFoto } = useAuth();
+  // Foto de perfil de la cuenta (si no tiene, queda la imagen por defecto). Se vuelve a pedir al cambiarla.
+  const fotoUrl = useFotoProtegida(user ? RUTA_FOTO_PERFIL : null, user ? `${user.id}-${versionFoto}` : null);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [abierto, setAbierto] = useState(false);
@@ -46,14 +50,21 @@ export default function Layout() {
           ))}
         </nav>
         <img className="sidebar__faro" src={faro} alt="" />
-        <div className="sidebar__user">
-          <img src={avatar} alt="" />
+        {/* Tarjeta del usuario: abre "Mi cuenta" (nombre y contraseña). title muestra el nombre completo. */}
+        <NavLink
+          to="/admin/cuenta"
+          className={({ isActive }) => `sidebar__user${isActive ? ' active' : ''}`}
+          title={`${nombre} · Mi cuenta`}
+          aria-label={`Mi cuenta (${nombre})`}
+          onClick={() => setAbierto(false)}
+        >
+          <img src={fotoUrl || avatar} alt="" />
           <div>
             <b>{nombre}</b>
             <span>{user?.rol === 'admin' || !user?.rol ? 'Administrador' : user.rol}</span>
           </div>
           <Icon name="gear" size={22} />
-        </div>
+        </NavLink>
         <button type="button" className="sidebar__logout" onClick={salir}>
           <Icon name="logout" size={24} />
           Cerrar sesión

@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { actualizarConductor, cambiarEstadoConductor, crearConductor, obtenerConductor } from '../../../api/conductores.js';
+import {
+  actualizarConductor,
+  cambiarEstadoConductor,
+  crearConductor,
+  obtenerConductor,
+  quitarFotoConductor,
+  subirFotoConductor,
+} from '../../../api/conductores.js';
+import ControlesFoto from '../../../components/fotos/ControlesFoto.jsx';
 import { getServiciosHoy } from '../../../api/endpoints.js';
 import Icon from '../../../components/Icon.jsx';
 import ConductorForm from './ConductorForm.jsx';
@@ -229,9 +237,26 @@ function ConductorPerfil({ id }) {
         <div className="cond-perfil__cuerpo">
           <aside className="cond-perfil__lado">
             <Avatar conductor={conductor || { id: 0, nombres: '+' }} tamano="xl" />
+            {!esNuevo && (
+              <ControlesFoto
+                centrado
+                tieneFoto={!!conductor.foto_actualizada_en}
+                onSubir={async (foto) => {
+                  const r = await subirFotoConductor(conductor.id, foto);
+                  setConductor(r.datos);
+                  return r;
+                }}
+                onQuitar={async () => {
+                  const r = await quitarFotoConductor(conductor.id);
+                  setConductor(r.datos);
+                  return r;
+                }}
+                onError={sesionVencida}
+              />
+            )}
             <EstadoPill estado={estado} />
             {esNuevo ? (
-              <p className="cond-perfil__nota">El ID y la fecha de registro se asignan al guardar.</p>
+              <p className="cond-perfil__nota">El ID y la fecha de registro se asignan al guardar. La foto se agrega después de registrar.</p>
             ) : (
               <dl className="cond-perfil__resumen">
                 <div><dt>ID Conductor</dt><dd>#{conductor.id}</dd></div>
