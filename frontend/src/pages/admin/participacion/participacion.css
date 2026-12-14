@@ -1,0 +1,67 @@
+/* Participación ciudadana en el panel admin. Reutiliza las piezas .cond-* de conductores.css. */
+.par-head { margin-bottom: 20px; }
+.par-head h1 { margin: 0; font-size: clamp(26px, 2.5vw, 34px); font-weight: 600; }
+.par-head p { margin: 6px 0 0; color: #26474a; font-size: 16px; }
+.par-panel { padding: 20px 22px 24px; }
+
+.par-filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.par-filtros select, .par-bloque .cond-card__head select {
+  height: 44px; border: 1.5px solid #dbe3e6; border-radius: 10px; padding: 0 12px;
+  font: inherit; font-size: 15px; color: var(--teal); background: #fff;
+}
+.par-buscar.cond-buscar { flex: 1 1 280px; margin: 0; }
+
+.par-error { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: #fde1e1; color: #8f1116; font-weight: 500; }
+.par-sutil { color: var(--muted); font-size: 14px; }
+.par-pre { white-space: pre-line; overflow-wrap: anywhere; margin: 4px 0; }
+.par-acciones { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.par-acciones--form { margin-top: 10px; }
+.par-subtitulo { margin: 18px 0 8px; font-size: 16px; font-weight: 600; }
+
+.par-pill { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid; border-radius: 9px; padding: 3px 10px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.par-pill::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.par-pill--pendiente { background: #fdf4dc; border-color: #f1cf7c; color: #7a5200; }
+.par-pill--en_revision { background: #e8f1fb; border-color: #a9c8ec; color: #1d5a9e; }
+.par-pill--atendida { background: #e5f6ee; border-color: #8fd3b2; color: #0b6a4a; }
+.par-pill--rechazada { background: #eef1f2; border-color: #c9d2d5; color: #4f5c60; }
+
+.par-tabla-marco { overflow-x: auto; border: 1px solid #e2e9eb; border-radius: 14px; }
+.par-tabla { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 760px; }
+.par-tabla th { text-align: left; font-weight: 500; color: #33494d; background: #f6f9fa; padding: 12px 14px; border-bottom: 1px solid #e2e9eb; }
+.par-tabla td { padding: 12px 14px; border-bottom: 1px solid #edf2f3; vertical-align: top; }
+.par-tabla td b { display: block; font-weight: 500; }
+.par-tabla td small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.par-tabla tr.is-oculta td { background: #fafbfb; color: #6f8287; }
+.par-tabla__detalle > td { background: #f8fbfb; }
+
+.par-gestion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 400px); gap: 24px; padding: 6px 0; }
+.par-gestion__texto p { margin: 0 0 8px; }
+.par-gestion__form textarea, .par-bloque textarea {
+  border: 1.5px solid #dbe3e6; background: #f6f9fa; border-radius: 10px; padding: 10px 12px;
+  font: inherit; font-size: 15px; color: var(--teal); resize: vertical;
+}
+.par-gestion__form textarea:focus, .par-bloque textarea:focus { outline: 0; border-color: var(--green2); background: #fff; box-shadow: 0 0 0 3px rgba(11, 132, 80, .14); }
+.par-bloque .is-error textarea { border-color: #ef8e8e; background: #fff5f5; }
+.par-historial { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.par-historial p { margin: 4px 0 0; font-size: 14px; }
+
+.par-paginas { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; }
+
+.par-dos-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.par-bloque { box-shadow: none; }
+.par-bloque__cuerpo { padding: 16px 22px 20px; }
+.par-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.par-lista li { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start; border: 1.5px solid #e2e9eb; border-radius: 12px; padding: 12px 14px; }
+.par-lista li.is-oculta { background: #fafbfb; border-style: dashed; color: #6f8287; }
+.par-lista li.is-editando { border-color: var(--green2); background: #f3faf6; }
+.par-lista__texto { min-width: 0; }
+.par-lista__texto b { display: block; font-weight: 500; }
+.par-lista__texto small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+
+@media (max-width: 1100px) {
+  .par-dos-columnas, .par-gestion { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .par-panel { padding: 16px 14px 20px; }
+  .par-lista li { flex-direction: column; }
+}

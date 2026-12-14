@@ -1,0 +1,113 @@
+/* Mapa en vivo del panel ciudadano (/mapa). Prefijo cz- para no chocar con global.css. */
+.cz-mapa-vivo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  height: calc(100dvh - 64px);
+  min-height: 520px;
+  background: var(--cz-bg);
+}
+.cz-mapa-vivo__mapa { position: relative; min-height: 0; }
+.cz-mapa-vivo .leaflet-container { border-radius: 0; }
+
+.cz-mapa-panel {
+  background: #fff;
+  border-left: 1px solid var(--cz-line);
+  overflow-y: auto;
+  box-shadow: var(--cz-shadow);
+  z-index: 2;
+}
+.cz-mapa-panel__asa { display: none; }
+.cz-mapa-panel__cuerpo { padding: 22px 22px 28px; display: grid; gap: 16px; align-content: start; }
+.cz-mapa-panel__titulo { font-size: 1.4rem; margin: 0; }
+.cz-mapa-panel__barrio { margin: 0; font-weight: 600; }
+.cz-mapa-panel__barrio a { color: var(--cz-green); }
+.cz-mapa-panel__rutas { border: 1px solid var(--cz-line); border-radius: 12px; padding: 10px 14px 12px; margin: 0; }
+.cz-mapa-panel__rutas legend { font-weight: 600; padding: 0 6px; }
+.cz-mapa-panel__ruta { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.cz-mapa-panel__ruta input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--cz-green); }
+.cz-mapa-panel__vivo { display: grid; gap: 12px; }
+.cz-mapa-panel__vacio {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--cz-bg);
+  border-radius: 12px;
+  color: var(--cz-teal);
+}
+.cz-mapa-panel__nota { margin: 0; font-size: 0.85rem; color: var(--cz-muted); }
+
+/* Tarjeta de llegada estimada */
+.cz-eta {
+  border: 1px solid var(--cz-line);
+  border-left: 5px solid var(--cz-green);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+}
+.cz-eta__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cz-eta__vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--cz-soft-text); font-weight: 600; }
+.cz-eta__punto { width: 9px; height: 9px; border-radius: 50%; background: var(--cz-ok); animation: cz-latido 1.6s infinite; }
+.cz-eta__ruta { margin: 0; font-size: 0.9rem; color: var(--cz-muted); }
+.cz-eta__texto { margin: 0; }
+.cz-eta__barra { height: 8px; background: var(--cz-bg); border-radius: 999px; overflow: hidden; }
+.cz-eta__barra span { display: block; height: 100%; background: var(--cz-green); border-radius: inherit; transition: width 0.6s ease; }
+@keyframes cz-latido { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .cz-eta__punto { animation: none; }
+  .cz-eta__barra span { transition: none; }
+}
+
+/* Leyenda */
+.cz-mapa-leyenda { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 0.85rem; }
+.cz-mapa-leyenda li { display: flex; align-items: center; gap: 8px; }
+.cz-ley { display: inline-block; flex: none; }
+.cz-ley--ruta { width: 22px; height: 5px; background: var(--cz-green); border-radius: 3px; }
+.cz-ley--recorrido { width: 22px; height: 0; border-top: 4px dashed #7f9599; }
+.cz-ley--inicio, .cz-ley--fin, .cz-ley--punto { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--cz-line); }
+.cz-ley--inicio { background: var(--cz-ok); }
+.cz-ley--fin { background: var(--cz-red); }
+.cz-ley--punto { background: var(--cz-orange); }
+.cz-ley--camion { width: 16px; height: 13px; border-radius: 4px; background: var(--cz-green); }
+
+/* Móvil: el panel se vuelve una hoja inferior que se puede ocultar */
+@media (max-width: 860px) {
+  .cz-mapa-vivo { display: block; height: calc(100dvh - 64px); }
+  .cz-mapa-vivo__mapa { height: 100%; }
+  .cz-mapa-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 45%;
+    border-left: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 24px rgba(11, 59, 60, 0.18);
+    z-index: 500;
+  }
+  .cz-mapa-panel:not(.is-abierto) .cz-mapa-panel__cuerpo { display: none; }
+  .cz-mapa-panel__asa {
+    display: block;
+    width: 100%;
+    padding: 12px 16px 10px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--cz-green);
+    cursor: pointer;
+    position: sticky;
+    top: 0;
+    background: #fff;
+  }
+  .cz-mapa-panel__asa::before {
+    content: '';
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin: 0 auto 8px;
+    border-radius: 3px;
+    background: var(--cz-line);
+  }
+  .cz-mapa-panel__cuerpo { padding-top: 4px; }
+}

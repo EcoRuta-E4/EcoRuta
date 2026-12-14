@@ -202,6 +202,8 @@ Las dos sentencias van en una transacción. El mapa lee solo `ultima_posicion`.
 
 `database/seeds/002_puntos_recoleccion_reales.sql` (real, ECO-37): reemplaza los 5 puntos ficticios de `001_datos_prueba.sql` por **42 puntos de recolección reales** distribuidos en **15 barrios** (empezando por los 8 barrios de las rutas de ejemplo con 3 puntos por barrio). Todas las coordenadas fueron consultadas en OpenStreetMap y validadas dentro de [`frontend/public/geo/zona-urbana.geojson`](../frontend/public/geo/zona-urbana.geojson).
 
+`database/seeds/004_programaciones_ejemplo.sql` (ficticio, ECO-29): 6 programaciones más con los mismos vehículos, conductores, rutas y turnos de `001`, para que el dashboard tenga servicios todos los días de diciembre, la demostración siga en enero de 2027 y se vean los estados programada, cancelada e inactiva. Cumplen RF-20 y RF-21 y se pueden cargar varias veces sin duplicar. En una base que ya tiene los datos: `npm run seed -- --solo=004`. Detalle en [`pruebas.md`](pruebas.md#82-datos-de-prueba).
+
 ### Fuentes de los puntos de recolección reales (`002_puntos_recoleccion_reales.sql`)
 
 | Barrio (`000_geografia.sql`) | Punto | Coordenadas (`lat, lng`) | Fuente (OpenStreetMap) |

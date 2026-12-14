@@ -3,8 +3,15 @@ import cors from 'cors';
 import authRoutes from './routes/authRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import posicionesRoutes from './modules/posiciones/posiciones.routes.js';
+import comunidadRoutes from './modules/comunidad/comunidad.routes.js';
+import denunciasRoutes from './modules/denuncias/denuncias.routes.js';
+import publicoRoutes from './modules/publico/publico.routes.js';
 
 const app = express();
+
+// Render y Netlify ponen un proxy delante: así req.ip es la IP real del visitante
+// (la usa el límite de intentos de /login y /registro).
+app.set('trust proxy', 1);
 
 const esProduccion = () => process.env.NODE_ENV === 'production';
 
@@ -39,6 +46,9 @@ app.use(
   })
 );
 
+// Las denuncias pueden traer una foto en base64 (máximo 500 KB): solo esta ruta acepta hasta 1 MB.
+// Va antes del lector general, que ya no vuelve a leer un cuerpo leído.
+app.post('/api/denuncias', express.json({ limit: '1mb' }));
 app.use(express.json());
 
 // Endpoint de verificación de salud
@@ -54,6 +64,12 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/posiciones', posicionesRoutes);
+// Panel ciudadano: consultas sin cuenta
+app.use('/api/publico', publicoRoutes);
+// Panel ciudadano: denuncias (leer es público; publicar y apoyar requieren cuenta de ciudadano)
+app.use('/api/denuncias', denunciasRoutes);
+// Panel ciudadano: foro y jornadas comunitarias
+app.use('/api/comunidad', comunidadRoutes);
 
 // Manejador de rutas no encontradas (404)
 app.use((req, res) => {
@@ -71,6 +87,14 @@ app.use((err, req, res, next) => {
     return res.status(400).json({
       error: 'JSON inválido',
       mensaje: 'El cuerpo de la petición no es un JSON válido. Revisa comillas, comas y llaves.',
+    });
+  }
+
+  // Cuerpo más grande de lo permitido (lo detecta express.json)
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({
+      error: 'Petición demasiado grande',
+      mensaje: 'Los datos enviados superan el tamaño permitido. Si adjuntaste una foto, usa una más liviana.',
     });
   }
 

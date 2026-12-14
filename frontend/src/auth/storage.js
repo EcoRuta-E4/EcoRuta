@@ -46,3 +46,24 @@ export function purgeTemporarySession() {
     else if (getToken()) sessionStorage.setItem(ACTIVA, '1');
   });
 }
+
+/**
+ * Momento (en milisegundos) en que vence el token, leído del campo exp del JWT.
+ * Devuelve null si no se puede leer. No verifica la firma: eso lo hace el backend.
+ */
+export function venceEn(token) {
+  return safe(() => {
+    const carga = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(carga));
+    return typeof exp === 'number' ? exp * 1000 : null;
+  });
+}
+
+/** Si el token guardado ya venció (dura 8 h), se descarta al abrir la aplicación. */
+export function purgeExpiredSession() {
+  safe(() => {
+    const token = getToken();
+    const vence = token ? venceEn(token) : null;
+    if (vence !== null && vence <= Date.now()) clearSession();
+  });
+}

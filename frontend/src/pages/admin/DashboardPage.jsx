@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getResumen, getServiciosHoy } from '../../api/endpoints.js';
+import { getEstadoSimulacion, getResumen } from '../../api/endpoints.js';
 import { ApiError } from '../../api/client.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import Icon from '../../components/Icon.jsx';
 import mapa from '../../assets/mapa-simulacion.png';
+import ServiciosDelDia from './dashboard/ServiciosDelDia.jsx';
+import './dashboard/dashboard.css';
 
 // Lectura tolerante: el backend puede nombrar distinto los campos de v_resumen_dashboard (ver README).
 // Postgres devuelve los conteos como texto ("5"): se convierten a número.
@@ -19,19 +21,19 @@ const pick = (o, ...keys) => {
 };
 const dash = (v) => (v === undefined ? '—' : v);
 
-const ETIQUETA = { en_curso: 'En curso', programada: 'Programada', conflicto: 'Conflicto' };
-const COLOR = { en_curso: 'ok', conflicto: 'warn', programada: 'idle' };
+// Texto del chip de la simulación: undefined mientras carga o si la consulta falla.
+const textoSimulados = (n) => {
+  if (n === undefined) return 'Simulación';
+  if (n === 0) return 'Sin camiones en ruta';
+  return `${n} camión${n === 1 ? '' : 'es'} en ruta`;
+};
 
 export default function DashboardPage() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [r, setR] = useState(null);
   const [error, setError] = useState(null);
-  const [servicios, setServicios] = useState(null); // null = cargando
-  const [errServicios, setErrServicios] = useState(null);
-  const [zona, setZona] = useState('');
-  const [comuna, setComuna] = useState('');
-  const [estado, setEstado] = useState('');
+  const [simulados, setSimulados] = useState(undefined);
 
   useEffect(() => {
     let vivo = true;
@@ -51,28 +53,16 @@ export default function DashboardPage() {
     };
   }, [logout, navigate]);
 
+  // Camiones simulados en este momento (GET /api/admin/simulacion/estado). Si falla, el chip queda neutro.
   useEffect(() => {
     let vivo = true;
-    getServiciosHoy()
-      .then((d) => vivo && setServicios(d?.datos ?? d?.data ?? (Array.isArray(d) ? d : [])))
-      .catch((err) => {
-        if (!vivo) return;
-        if (err instanceof ApiError && err.status === 401) return; // lo maneja el efecto del resumen
-        setServicios([]);
-        setErrServicios(err.message || 'No pudimos cargar los servicios de hoy.');
-      });
+    getEstadoSimulacion()
+      .then((d) => vivo && setSimulados(Number(d?.datos?.total_activas ?? 0)))
+      .catch(() => {});
     return () => {
       vivo = false;
     };
   }, []);
-
-  const lista = useMemo(() => servicios || [], [servicios]);
-  const zonas = useMemo(() => [...new Set(lista.map((s) => s.zona).filter(Boolean))], [lista]);
-  const comunas = useMemo(() => [...new Set(lista.map((s) => s.comuna).filter(Boolean))], [lista]);
-  const filas = useMemo(
-    () => lista.filter((s) => (!zona || s.zona === zona) && (!comuna || s.comuna === comuna) && (!estado || s.estado === estado)),
-    [lista, zona, comuna, estado],
-  );
 
   const veh = pick(r, 'vehiculos_operativos', 'total_vehiculos');
   const dispo = pick(r, 'vehiculos_disponibles');
@@ -83,6 +73,8 @@ export default function DashboardPage() {
   const rutas = pick(r, 'rutas_activas');
   const susp = pick(r, 'rutas_suspendidas');
   const totalRutas = pick(r, 'total_rutas') ?? (rutas !== undefined && susp !== undefined ? rutas + susp : undefined);
+  // rutas_programadas cuenta las programaciones en estado "programada" (fn_dashboard_resumen).
+  const programadas = pick(r, 'rutas_programadas');
   const serv = pick(r, 'servicios_hoy', 'servicios_programados');
   const conflicto = pick(r, 'servicios_conflicto', 'conflictos');
   const pct = (a, b) => (a !== undefined && b ? Math.min(100, Math.round((a / b) * 100)) : 0);
@@ -100,8 +92,7 @@ export default function DashboardPage() {
         </div>
         <div className="dash__actions">
           <div className="dash__row">
-            {/* TODO: abrir el formulario de nueva programación (entrega 3). */}
-            <button type="button" className="btn-new"><Icon name="plus" size={22} /> Nueva Programación</button>
+            <Link to="/programacion" className="btn-new"><Icon name="plus" size={22} /> Nueva Programación</Link>
             <button type="button" className="btn-bell" aria-label="Notificaciones"><Icon name="bell" size={24} /></button>
           </div>
           <button type="button" className="turno">Hoy · Turno Activo <Icon name="down" size={18} /></button>
@@ -110,7 +101,7 @@ export default function DashboardPage() {
 
       {error && <div className="notice notice--error dash__error" role="alert"><span className="notice__icon"><Icon name="alert" size={24} /></span><div className="notice__text"><strong>{error}</strong></div></div>}
 
-      <div className="kpis">
+      <div className="kpis kpis--5">
         <Link to="/vehiculos" className="kpi">
           <h3>Vehículos Operativos</h3>
           <b className="kpi__n">{dash(veh)}</b>
@@ -140,6 +131,12 @@ export default function DashboardPage() {
         </Link>
 
         <Link to="/programacion" className="kpi">
+          <h3>Rutas Programadas</h3>
+          <b className="kpi__n">{dash(programadas)}</b>
+          <span className="kpi__d">programaciones vigentes</span>
+        </Link>
+
+        <Link to="/programacion" className="kpi">
           <h3>Servicios Hoy</h3>
           <b className="kpi__n">{dash(serv)}</b>
           <div className="seg"><i style={{ background: '#0b3b3c' }} /><i style={{ background: '#2fa36b' }} /><i style={{ background: '#a8dcc0' }} /><i style={{ background: '#f5a623' }} /><i style={{ background: '#e8761f' }} /><i style={{ background: '#e3e8ea' }} /></div>
@@ -148,55 +145,20 @@ export default function DashboardPage() {
       </div>
 
       <div className="dash__grid">
-        <section className="panel">
-          <h2><Icon name="calendar" size={30} /> Servicios Programados Hoy</h2>
-          <div className="filtros">
-            <label className="sel"><span>Zona:</span>
-              <select value={zona} onChange={(e) => setZona(e.target.value)}>
-                <option value="">Todas</option>{zonas.map((z) => <option key={z}>{z}</option>)}
-              </select></label>
-            <label className="sel"><span>Comuna:</span>
-              <select value={comuna} onChange={(e) => setComuna(e.target.value)}>
-                <option value="">Todas</option>{comunas.map((c) => <option key={c}>{c}</option>)}
-              </select></label>
-            <label className="sel"><span>Estado:</span>
-              <select value={estado} onChange={(e) => setEstado(e.target.value)}>
-                <option value="">Todos</option><option value="en_curso">En curso</option><option value="conflicto">Conflicto</option><option value="programada">Programada</option>
-              </select></label>
-          </div>
-          <div className="tablewrap">
-            <table className="tabla">
-              <thead><tr><th>Ruta / Sector</th><th>Vehículo</th><th>Conductor</th><th>Horario</th><th>Estado</th><th>Mapa</th></tr></thead>
-              <tbody>
-                {servicios === null && <tr><td colSpan={6} className="vacio">Cargando servicios…</td></tr>}
-                {servicios !== null && errServicios && <tr><td colSpan={6} className="vacio">{errServicios}</td></tr>}
-                {servicios !== null && !errServicios && filas.length === 0 && (
-                  <tr><td colSpan={6} className="vacio">No hay servicios programados para hoy.</td></tr>
-                )}
-                {filas.map((s) => (
-                  <tr key={s.id} className={`row row--${COLOR[s.estado] || 'idle'}`}>
-                    <td><b>{s.ruta}</b><small>{s.sector}</small></td>
-                    <td>{s.vehiculo}</td><td>{s.conductor}</td><td>{s.hora_inicio} – {s.hora_fin}</td>
-                    <td><span className="est"><u className={`dot dot--${COLOR[s.estado] || 'idle'}`} />{ETIQUETA[s.estado] || s.estado}</span></td>
-                    <td><Link to="/mapa-rutas" state={{ rutaId: s.ruta_id }} className="vermapa">Ver mapa <Icon name="arrow" size={16} /></Link></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <ServiciosDelDia />
 
         <section className="panel">
-          <h2><Icon name="play" size={30} /> Simulación de Flota en Vivo <span className="chip"><u className="dot dot--ok" />2 camiones</span></h2>
-          {/* TODO: reemplazar la imagen por el mapa real con la simulación (entrega de simulación). */}
-          <img className="mapa" src={mapa} alt="Mapa de Buenaventura con dos camiones en ruta" />
+          <h2>
+            <Icon name="play" size={30} /> Simulación de Flota en Vivo
+            <span className="chip"><u className={`dot ${simulados ? 'dot--ok' : 'dot--warn'}`} />{textoSimulados(simulados)}</span>
+          </h2>
+          <Link to="/simulacion" aria-label="Abrir la simulación de los camiones">
+            <img className="mapa" src={mapa} alt="Vista previa del mapa de Buenaventura con la simulación de camiones" />
+          </Link>
           <div className="sim">
-            <div className="sim__track"><i /></div>
             <div className="sim__row">
-              <button type="button" className="sim__btn"><Icon name="pause" size={16} stroke={3} /> Pausar</button>
-              <span>1x / 2x</span>
-              <span className="toggle" aria-hidden="true"><i /></span>
-              <span className="sim__cada">Cada 5s <Icon name="down" size={18} /></span>
+              <Link to="/simulacion" className="sim__btn"><Icon name="play" size={16} stroke={3} /> Abrir simulación</Link>
+              <span className="sim__cada">Actualiza cada 5 s</span>
             </div>
           </div>
         </section>

@@ -7,4 +7,6 @@ export const SECCIONES = [
   { to: '/puntos-recoleccion', label: 'Puntos de recolección', icon: 'pin' },
   { to: '/programacion', label: 'Programación', icon: 'calendar' },
   { to: '/simulacion', label: 'Simulación', icon: 'play' },
+  // Panel ciudadano: moderación de denuncias, foro, jornadas y cuentas de ciudadano
+  { to: '/admin/participacion', label: 'Participación ciudadana', icon: 'leaf' },
 ];

@@ -1,0 +1,41 @@
+/* Dashboard final (ECO-26): cinco indicadores, filtros de la tabla y estados extra.
+   Lo común del dashboard sigue en styles/global.css (.dash, .kpi, .panel, .tabla). */
+
+.kpis.kpis--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1450px) { .kpis.kpis--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1250px) { .kpis.kpis--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .kpis.kpis--5 { grid-template-columns: 1fr; } }
+
+.dash .btn-new { text-decoration: none; }
+
+/* Campo de fecha con la misma forma de píldora que los selectores */
+.sel input[type='date'] {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--teal);
+  padding: 6px 4px;
+  outline: 0;
+}
+.sel select:focus-visible,
+.sel input[type='date']:focus-visible { outline: 2px solid var(--green); border-radius: 6px; }
+
+.filtros__limpiar {
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.serv__resumen { margin: -6px 0 14px; color: var(--muted); font-size: 14px; }
+
+/* Programaciones canceladas o inactivas */
+.row--off td:first-child { border-left-color: #d0d6d9; }
+.row--off td { color: #7b8a8e; }
+.dot--off { background: #d0d6d9; }
+
+/* Panel «Simulación de Flota en Vivo»: el botón es un enlace a /simulacion */
+.panel a.sim__btn { text-decoration: none; width: fit-content; }

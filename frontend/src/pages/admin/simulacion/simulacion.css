@@ -1,0 +1,75 @@
+/* Simulación de camiones (ECO-27): misma línea visual de Programación y Mapa de Rutas. */
+.sim { padding: 30px 30px 40px 32px; color: var(--teal); }
+.sim-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.sim-cabecera h1 { margin: 0; font-size: clamp(26px, 2.4vw, 32px); font-weight: 600; }
+.sim-cabecera p { margin: 6px 0 0; color: var(--muted); font-size: 16px; max-width: 70ch; }
+.sim-actualizado { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); background: #fff; border: 1px solid #e2e9eb; border-radius: 999px; padding: 6px 14px; }
+.sim-punto { width: 9px; height: 9px; border-radius: 50%; background: var(--green2); animation: sim-latido 2s infinite; }
+@keyframes sim-latido { 50% { opacity: .3; } }
+
+.sim-aviso { margin-bottom: 18px; }
+.sim-toast { margin-bottom: 18px; padding: 12px 18px; border-radius: 12px; background: #e5f6ee; border: 1.5px solid #8fd3b2; color: #0b5a3f; font-weight: 500; }
+
+.sim-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 22px; align-items: start; }
+.sim-panel { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+.sim-card { background: #fff; border: 1px solid #e2e9eb; border-radius: 18px; box-shadow: 0 6px 22px rgba(11, 59, 60, .06); min-width: 0; }
+.sim-card__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid #edf2f3; }
+.sim-card__head h2 { margin: 0; font-size: 19px; font-weight: 500; }
+.sim-card__cuerpo { padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+.sim-card--mapa { padding: 12px; position: sticky; top: 24px; }
+.sim-vacio { list-style: none; margin: 0; padding: 18px 20px; color: var(--muted); font-size: 15px; }
+
+.sim-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid transparent;
+  background: var(--green2); color: #fff; border-radius: 10px; padding: 9px 16px; font-size: 15.5px; font-weight: 500; white-space: nowrap;
+}
+.sim-btn:hover:not(:disabled) { background: var(--green); }
+.sim-btn:disabled { opacity: .6; cursor: not-allowed; }
+.sim-btn--borde { background: #fff; color: var(--teal); border-color: #cfd9dc; }
+.sim-btn--borde:hover:not(:disabled) { background: #f2f6f7; border-color: var(--green2); }
+.sim-btn--peligro { background: #fdf0f0; color: #b3141a; border-color: #e6a7a7; padding: 6px 12px; font-size: 14.5px; }
+.sim-btn--peligro:hover:not(:disabled) { background: #fbe1e1; }
+.sim-enlace { border: 0; background: none; padding: 0; color: #b3141a; font-size: 14.5px; font-weight: 500; }
+.sim-enlace:hover:not(:disabled) { text-decoration: underline; }
+.sim-botones { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.sim-activas { list-style: none; margin: 0; padding: 0 20px; }
+.sim-activas li { --sim-color: var(--green2); padding: 12px 0 14px 12px; border-left: 4px solid var(--sim-color); margin: 12px 0; display: flex; flex-direction: column; gap: 4px; }
+.sim-activa__fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.sim-activa__fila b { font-size: 17px; font-weight: 600; }
+.sim-activas small { color: #33494d; font-size: 14px; }
+.sim-progreso { height: 8px; border-radius: 999px; background: #e8eef0; overflow: hidden; }
+.sim-progreso span { display: block; height: 100%; background: var(--sim-color); transition: width .6s; }
+
+.sim-servicios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+.sim-servicios .sim-vacio { padding: 8px 0; }
+.sim-servicio { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid #e2e9eb; border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.sim-servicio input { margin-top: 4px; accent-color: var(--green2); }
+.sim-servicio b { display: block; font-weight: 500; font-size: 15.5px; }
+.sim-servicio small { display: block; color: #33494d; font-size: 13.5px; }
+.sim-servicio.is-sel { background: #e5f6ee; border-color: #8fd3b2; }
+.sim-servicio.is-bloqueado { opacity: .55; cursor: not-allowed; }
+
+.sim-opciones { display: flex; flex-direction: column; gap: 10px; }
+.sim-campo { display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; color: #33494d; }
+.sim-campo input { height: 42px; width: 140px; border: 1.5px solid #dbe3e6; border-radius: 10px; padding: 0 12px; font: inherit; color: var(--teal); background: #f6f9fa; }
+.sim-campo input:focus { outline: 0; border-color: var(--green2); background: #fff; box-shadow: 0 0 0 3px rgba(11, 132, 80, .14); }
+.sim-check { display: flex; gap: 8px; align-items: center; font-size: 14.5px; color: #33494d; }
+.sim-check input { accent-color: var(--green2); width: 17px; height: 17px; }
+.sim-nota { margin: 0; color: var(--muted); font-size: 14px; }
+
+.sim-mapa { height: calc(100vh - 210px); min-height: 520px; border-radius: 12px; overflow: hidden; }
+.sim-etiqueta { font-weight: 600; font-size: 13px; padding: 2px 8px; }
+.sim-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 4px 2px; font-size: 13.5px; color: var(--muted); }
+.sim-leyenda__punto { width: 12px; height: 12px; border-radius: 50%; background: var(--green2); border: 2px solid #fff; box-shadow: 0 0 0 1px #cfd9dc; }
+.sim-leyenda__punto--gris { background: #8a979b; margin-left: 8px; }
+
+@media (max-width: 1100px) {
+  .sim-grid { grid-template-columns: 1fr; }
+  .sim-card--mapa { position: static; order: -1; }
+  .sim-mapa { height: 460px; min-height: 0; }
+}
+@media (max-width: 900px) {
+  .sim { padding: 64px 16px 30px; }
+}

@@ -25,14 +25,16 @@ principal.
 
 ### Resultado de la ejecución
 
-| Escenario | Archivos | Pruebas | Fallos | Duración |
-|---|---|---|---|---|
 | Entrega | Escenario | Archivos | Pruebas | Fallos |
 |---|---|---|---|---|
 | 1 | Sin base (solo simulación de `pg`) | 6 (5 ejecutados, 1 omitido) | 56 (54 aprobadas, 2 omitidas) | 0 |
 | 1 | Con base real (`TEST_DATABASE_URL`) | 6 ejecutados | **56 aprobadas** | 0 |
 | 2 | Sin base (solo simulación de `pg`) | 9 (7 ejecutados, 2 omitidos) | 185 (172 aprobadas, 13 omitidas) | 0 |
 | 2 | Con base real (`TEST_DATABASE_URL`) | 9 ejecutados | **185 aprobadas** | 0 |
+| 4 | Sin base (solo simulación de `pg`), con los PR #33, #36 y #40 integrados | 26 (20 ejecutados, 6 omitidos) | 545 (504 aprobadas, 41 omitidas) | 0 |
+| 4 | Con base real (`TEST_DATABASE_URL`) | — | Pendiente de ejecutar | — |
+
+El detalle de la entrega 4 (flujos de punta a punta) está en la sección 8.
 
 Las 13 pruebas de integración (2 de la entrega 1 y 11 de la entrega 2) solo corren con
 `TEST_DATABASE_URL`. Crean sus propios datos (usuario, vehículo y conductor con valores únicos) y los
@@ -305,3 +307,128 @@ Problemas que aparecieron al seguir el README y su solución:
 | Ejecutar `npm test` sin `TEST_DATABASE_URL` | Sin fallos; los casos de integración se omiten | 261 aprobadas y 29 omitidas, de 290 | 2026-12-07 |
 
 [Capturas y pasos de reproducción](evidencia/entrega-3/README.md).
+
+## 8. Entrega 4 (ECO-29) · Flujos principales
+
+Responsable: **DANCE NOT (Integrante 7 — Calidad y evidencia)**. Cubre RNF-16: pruebas de los flujos
+principales (login, vehículos, conductores, rutas y programación con sus validaciones) y datos de prueba
+para la demostración.
+
+### 8.1 Pruebas automáticas de punta a punta
+
+Archivo nuevo: `backend/tests/flujos-principales.test.js` (36 pruebas, 5 flujos). Las demás pruebas
+revisan cada endpoint por separado; aquí cada flujo es una secuencia de pasos como los haría el
+administrador, y lo que se crea en un paso se usa en el siguiente. El token sale de un login real
+(`POST /api/auth/login`), no de un token fabricado.
+
+La base es simulada en memoria (`backend/tests/apoyo/baseSimulada.js`): guarda los datos en listas de
+JavaScript y responde a las mismas consultas SQL que envían los servicios. `BEGIN` guarda una copia y
+`ROLLBACK` la restaura, así se comprueba que un rechazo no deja nada a medias. La regla de conflictos de
+`fn_conflictos_programacion` (migración 13) está copiada en JavaScript; la función SQL real se prueba en
+`tests/integracion-programaciones.test.js`, que necesita `TEST_DATABASE_URL`.
+
+| Flujo | Pasos que comprueba |
+|---|---|
+| 1. Iniciar sesión | Sin token → 401; contraseña equivocada → 401 con el mensaje de siempre y sin token; login correcto → el token abre `/api/admin/verificar`; token alterado → 401; cerrar sesión → 200 |
+| 2. Vehículos | Registrar (`TUR-201` se guarda `TUR201`, estado `disponible`); `tur 201` repetida → 409 sin duplicar; consultar; pasar a mantenimiento; estado inexistente → 400; desactivar sin borrar (no sale en el listado por defecto, sí con `activo=todos`) |
+| 3. Conductores | Registrar con cédula y licencia normalizadas; documento repetido → 409 `documento`; licencia repetida con otro formato → 409 `numero_licencia`; categoría `Z9` → 400; desactivar sin borrar |
+| 4. Rutas | Crear con barrios y sin trazado; barrio inexistente → 400; guardar el trazado y recibirlo igual al consultar; trazado con latitud y longitud invertidas → 400; suspender y activar |
+| 5. Programación | Turno `6:00` se guarda `06:00`; **422** por ruta sin trazado, vehículo en mantenimiento, conductor inactivo y ruta suspendida (sin guardar nada); 400 por fechas al revés y por días que no caen en el rango; 201 con los días ordenados; **409** por el mismo camión y por el mismo conductor a la misma hora; `verificar` avisa sin guardar; el mismo camión en el turno de la tarde sí se puede; filtro por fecha; 409 al cambiar el horario de un turno en uso; cancelar libera el camión; volver a programar revisa los conflictos otra vez (409); desactivar sin borrar |
+
+**Comprobación de que las pruebas detectan errores.** Se quitó a propósito, una por una, cada regla
+del servicio de programaciones y se volvió a correr el archivo; después se restauró el código:
+
+| Regla quitada | Pruebas que fallaron |
+|---|---|
+| Vehículo en mantenimiento | 7 (la primera: «rechaza (422) un vehículo en mantenimiento») |
+| Conductor inactivo | 7 (la primera: «rechaza (422) un conductor inactivo») |
+| Ruta suspendida | 7 (la primera: «rechaza (422) una ruta suspendida») |
+| Revisión de conflictos | 6 (empezando por los dos 409) |
+| Revisar conflictos al volver a programar | 1 («volver a programar la cancelada…») |
+
+Fallan más de una porque los pasos del flujo dependen unos de otros: si un rechazo no ocurre, queda
+guardada una programación que cambia los pasos siguientes.
+
+### 8.2 Datos de prueba
+
+`database/seeds/004_programaciones_ejemplo.sql` agrega 6 programaciones ficticias a las 2 de
+`001_datos_prueba.sql`, con los mismos vehículos, conductores, rutas y turnos:
+
+| Ruta | Vehículo | Conductor | Turno | Fechas | Días | Estado |
+|---|---|---|---|---|---|---|
+| Ruta 1 · Centro | TUR103 | 1111111103 | Tarde | 1 al 31 dic 2026 | mar, jue, sáb | programada |
+| Ruta 2 · Sur | TUR103 | 1111111103 | Mañana | 1 al 31 dic 2026 | dom | programada |
+| Ruta 1 · Centro | TUR101 | 1111111101 | Mañana | 1 al 31 ene 2027 | lun, mié, vie | programada |
+| Ruta 2 · Sur | TUR102 | 1111111102 | Mañana | 1 al 31 ene 2027 | mar, jue, sáb | programada |
+| Ruta 2 · Sur | TUR101 | 1111111102 | Noche | 1 al 31 dic 2026 | vie | cancelada |
+| Ruta 1 · Centro | TUR102 | 1111111101 | Tarde | 2 al 30 nov 2026 | lun a vie | inactiva |
+
+Con esto el dashboard tiene servicios **todos los días** de diciembre (antes los domingos quedaban
+vacíos), hay dos turnos en uso, la demostración sigue funcionando en enero y las tablas muestran los tres
+estados. Todas cumplen RF-20 y RF-21: ningún vehículo en mantenimiento o fuera de servicio, ningún
+conductor inactivo, solo rutas activas con trazado y ningún cruce entre programaciones vigentes. El
+simulador sigue tomando las 2 programaciones de `001` (las de id más bajo).
+
+Va en el seed normal y no en `demo/`: son datos ficticios de operación (sin personas reales ni
+contraseñas) y la demostración en la URL pública los necesita. `demo/` queda para las cuentas de
+ciudadanos con contraseña conocida, que nunca deben ir a Neon de producción.
+
+Cómo cargarlo:
+
+```bash
+cd backend
+npm run seed -- --reset    # base de desarrollo: vacía las tablas de datos y carga todo (no borra el administrador)
+npm run seed -- --solo=004 # base que ya tiene los datos: agrega solo este archivo, sin borrar nada
+```
+
+El archivo se puede ejecutar varias veces sin duplicar (`WHERE NOT EXISTS` y `ON CONFLICT DO NOTHING`).
+`--solo` es nuevo en `backend/scripts/seed.js` y no se puede combinar con `--reset`.
+
+> **No probado contra PostgreSQL.** La sintaxis del archivo se revisó con el analizador oficial de
+> PostgreSQL (`libpg-query`) y las columnas se compararon a mano con las migraciones 008 a 010, pero
+> no se ejecutó en una base. Antes de cargarlo en Neon de producción, ejecutarlo en la rama `dev` o en una
+> base local y revisar `SELECT * FROM fn_servicios_del_dia('2026-12-13');` (un domingo: debe aparecer la
+> Ruta 2 con TUR103).
+
+### 8.3 Pruebas manuales desde la URL pública
+
+Frontend: https://ecoruta-buenaventura.netlify.app · Backend: https://ecoruta-api-1aju.onrender.com.
+Antes de empezar, abrir https://ecoruta-api-1aju.onrender.com/api/health y esperar a que responda
+`{"estado":"ok"}` (Render se apaga tras 15 minutos sin uso). Las credenciales del administrador se
+envían por Teams; no se escriben aquí.
+
+Ningún caso de esta tabla se ha ejecutado todavía: quien lo pruebe llena «Resultado obtenido», «Fecha» y
+«Quién» y cambia el estado a «Aprobado» o «Fallido». Si una pantalla todavía no está publicada (por
+ejemplo Programación, ECO-25), el caso se prueba con la colección
+`backend/thunder-collection_ecoruta_programaciones.json` y se anota así en «Resultado obtenido».
+
+| ID | Flujo | Pasos | Resultado esperado | Resultado obtenido | Fecha | Quién | Estado |
+|---|---|---|---|---|---|---|---|
+| F-01 | Login | Abrir `/dashboard` sin sesión | Redirige a `/login` con «Inicia sesión para continuar» | | | | Pendiente |
+| F-02 | Login | Entrar con una contraseña equivocada | «Correo o contraseña incorrectos», sin sesión | | | | Pendiente |
+| F-03 | Login | Entrar con las credenciales de Teams | Abre `/dashboard` con el menú y los indicadores reales | | | | Pendiente |
+| F-04 | Login | Pulsar «Cerrar sesión» y volver a `/dashboard` | Vuelve a `/login` | | | | Pendiente |
+| F-05 | Vehículos | Registrar la placa `tst-901` | Se guarda como `TST901`, estado disponible | | | | Pendiente |
+| F-06 | Vehículos | Registrar otra vez `TST 901` | Mensaje de placa repetida, no se duplica | | | | Pendiente |
+| F-07 | Vehículos | Cambiar `TST901` a mantenimiento y luego desactivarlo | Cambia el estado; desactivado no se borra (se ve con el filtro de inactivos) | | | | Pendiente |
+| F-08 | Conductores | Registrar uno con cédula `9.999.999.901` y licencia `tst-901` | Se guardan como `9999999901` y `TST901` | | | | Pendiente |
+| F-09 | Conductores | Registrar otro con la misma cédula sin puntos | Mensaje de documento repetido en el campo documento | | | | Pendiente |
+| F-10 | Conductores | Registrar otro con la licencia `TST 901` | Mensaje de licencia repetida en el campo licencia | | | | Pendiente |
+| F-11 | Conductores | Desactivar el conductor de F-08 | Queda inactivo, no se borra | | | | Pendiente |
+| F-12 | Rutas | Crear una ruta con dos barrios y dibujar su trazado en el mapa | Se guarda; al recargar (F5) el trazado se dibuja igual | | | | Pendiente |
+| F-13 | Rutas | Suspender la ruta y volver a activarla | Cambia el estado en la tabla | | | | Pendiente |
+| F-14 | Programación | Crear un turno `Prueba` de 15:00 a 18:00 | Se guarda con sus horas | | | | Pendiente |
+| F-15 | Programación | Programar `TUR104` (en mantenimiento) | Rechazo: «El vehículo TUR104 está en mantenimiento…» | | | | Pendiente |
+| F-16 | Programación | Programar con el conductor `1111111104` (inactivo) | Rechazo: el conductor está inactivo | | | | Pendiente |
+| F-17 | Programación | Programar «Ruta 3 · Barrido Avenida» (suspendida) | Rechazo: la ruta está suspendida | | | | Pendiente |
+| F-18 | Programación | Programar «Ruta 4 · Norte (sin trazado)» | Rechazo: la ruta no tiene trazado | | | | Pendiente |
+| F-19 | Programación | Programar `TUR101`, turno Mañana, lunes, en diciembre (ya lo usa la Ruta 1) | Advertencia de conflicto con la ruta y los días que se cruzan | | | | Pendiente |
+| F-20 | Programación | Programar `TUR103` con el conductor `1111111103` en el turno `Prueba`, un lunes de enero | Se guarda | | | | Pendiente |
+| F-21 | Programación | Cancelar la programación de F-20 y luego desactivarla | Cambia el estado; no se borra | | | | Pendiente |
+| F-22 | Dashboard | Abrir el dashboard | Totales reales y la tabla de servicios de hoy (con el seed 004 hay servicio todos los días de diciembre) | | | | Pendiente |
+| F-23 | Dashboard | Filtrar los servicios por zona y por estado | La tabla cambia según el filtro | | | | Pendiente |
+| F-24 | Simulación | Iniciar la simulación de los dos camiones y abrir el mapa | Los camiones se mueven cada 5 segundos; al detener, se quedan quietos | | | | Pendiente |
+| F-25 | Panel ciudadano | Abrir `/` y `/rutas-horarios` sin sesión | Se ven barrios, rutas y horarios sin datos personales ni placas | | | | Pendiente |
+
+Al terminar, borrar o desactivar lo creado en F-05 a F-21 para no dejar datos de prueba en producción
+(los vehículos y conductores se desactivan; las programaciones se dejan inactivas).

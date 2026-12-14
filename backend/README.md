@@ -56,7 +56,7 @@ npm run dev
 # Iniciar en producción
 npm start
 
-# Ejecutar pruebas automatizadas (185 en total: 172 activas y 13 de integración omitidas sin base)
+# Ejecutar pruebas automatizadas (sin base de datos; ver la sección 4)
 npm test
 
 # Crear o actualizar el administrador inicial (RF-05)
@@ -265,6 +265,91 @@ Cuerpo de `POST` (en `PATCH` todos son opcionales, pero al menos uno):
   formulario para registrar uno nuevo en ese lugar.
 - Colección de Thunder Client: `thunder-collection_ecoruta_puntos.json`.
 
+### Turnos y programaciones (`/api/admin/turnos`, `/api/admin/programaciones`) — ECO-24
+
+Módulos `backend/src/modules/turnos/` y `backend/src/modules/programaciones/` sobre las tablas
+`turnos`, `programaciones` y `programacion_dias` (migraciones 8, 9 y 10) y la función
+`fn_conflictos_programacion` (migración 13). No agregan migraciones. Cumplen RF-18 a RF-21, con la
+limitación de los turnos que cruzan la medianoche que se explica al final.
+Todas las rutas piden `Bearer` + rol `admin` (401 sin token, 403 si no es admin).
+
+**Turnos (RF-18)**
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| `GET` | `/api/admin/turnos` | Lista los turnos con `hora_inicio`, `hora_fin` (`HH:MM`), `cruza_medianoche`, `duracion_minutos` y `programaciones_vigentes`. Filtro `activo` (`true`, `false`, `todos`). |
+| `GET` | `/api/admin/turnos/:id` | Detalle de un turno. |
+| `POST` | `/api/admin/turnos` | `{ "nombre": "Refuerzo", "hora_inicio": "08:00", "hora_fin": "12:00" }`. |
+| `PUT` / `PATCH` | `/api/admin/turnos/:id` | Edita los campos enviados. |
+| `PATCH` | `/api/admin/turnos/:id/estado` | `{ "activo": true \| false }`. |
+| `DELETE` | `/api/admin/turnos/:id` | Desactiva el turno. **No lo borra.** |
+
+- Las horas aceptan `6:00`, `06:00` o `06:00:00` y se guardan como `HH:MM`. Inicio y fin no pueden
+  ser iguales. Un turno puede cruzar la medianoche (`22:00` a `06:00`).
+- El nombre no se repite sin importar mayúsculas: **409** con `campo: "nombre"`.
+- Un turno con programaciones vigentes no puede cambiar de horario (**409** `Turno en uso`), porque
+  movería servicios ya acordados sin revisar conflictos. Se crea un turno nuevo. El nombre sí se
+  puede cambiar.
+- Un turno desactivado no se puede usar en programaciones nuevas; las existentes se conservan.
+
+**Programaciones (RF-19 a RF-21)**
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| `GET` | `/api/admin/programaciones` | Lista con ruta, placa, conductor, turno, horario y días. Filtros: `estado` (`programada`, `cancelada`, `inactiva`, `todas`), `ruta_id`, `vehiculo_id`, `conductor_id`, `turno_id` y `fecha` (`AAAA-MM-DD`: las que se ejecutan ese día). |
+| `GET` | `/api/admin/programaciones/:id` | Detalle de una programación. |
+| `POST` | `/api/admin/programaciones` | Programa una ruta (cuerpo abajo). 201 con `{ mensaje, datos }`. |
+| `POST` | `/api/admin/programaciones/verificar` | Mismos datos (más `ignorar_id` al editar). Revisa RF-20 y RF-21 **sin guardar** y responde 200 con `{ se_puede_programar, problemas, conflictos }`, para que la pantalla avise antes de guardar. |
+| `PUT` / `PATCH` | `/api/admin/programaciones/:id` | Edita los campos enviados. Solo si está `programada`. |
+| `PATCH` | `/api/admin/programaciones/:id/estado` | `{ "estado": "programada" \| "cancelada" \| "inactiva" }`: cancela, desactiva o vuelve a programar. |
+| `DELETE` | `/api/admin/programaciones/:id` | Desactiva (`estado = 'inactiva'`). **No borra**: el historial de posiciones sigue apuntando a ella. |
+
+```json
+{
+  "ruta_id": 1,
+  "vehiculo_id": 3,
+  "conductor_id": 3,
+  "turno_id": 2,
+  "fecha_inicio": "2026-12-14",
+  "fecha_fin": "2026-12-31",
+  "dias_semana": [1, 3, 5]
+}
+```
+
+- **Datos (400):** fechas reales `AAAA-MM-DD` (rechaza `2026-02-30`), `fecha_fin` no anterior a
+  `fecha_inicio`, rango de máximo 366 días, `dias_semana` del 1 (lunes) al 7 (domingo) sin
+  repetidos, y al menos uno de esos días debe caer dentro del rango (si no, la programación nunca
+  se ejecutaría). Las fechas van del año 2000 al 2100 y los identificadores hasta 2147483647
+  (el máximo de un `INTEGER`). Un identificador que no existe responde 400 con el `campo`.
+- **Transacción:** la programación y sus días se guardan en una sola transacción de `pg`
+  (`BEGIN` … `COMMIT`, `ROLLBACK` si algo falla), así nunca queda una programación sin días.
+  El vehículo y el conductor se bloquean con `FOR UPDATE` hasta el `COMMIT`: si dos personas
+  programan el mismo camión a la vez, la segunda recibe el conflicto.
+- **Qué no se puede programar (RF-20) → 422** `No se puede programar`, con `campo` y la lista
+  `motivos`: vehículo desactivado, en mantenimiento o fuera de servicio (`en_servicio` sí se
+  permite); conductor inactivo; ruta suspendida o sin trazado; turno desactivado.
+- **Conflictos (RF-21) → 409** `Conflicto de programación`. Hay conflicto si otra programación
+  `programada` del mismo vehículo o del mismo conductor se cruza en fechas
+  (`fecha_inicio <= fin AND fecha_fin >= inicio`), en al menos un día de la semana **que caiga
+  dentro de las fechas que comparten** y en el horario del turno. Por ejemplo, los lunes del 1 al 16
+  y los lunes del 15 al 31 no chocan: solo comparten el martes 15 y el miércoles 16. La respuesta trae un mensaje claro y la lista `conflictos` con la programación que
+  choca, `dias_en_comun`, `cruce_desde` y `cruce_hasta`:
+  `"El vehículo TUR101 ya está programado en la ruta "Ruta 1 · Centro" (turno Mañana, 06:00 a 14:00) del 2026-12-01 al 2026-12-31. Se cruzan los lunes entre 2026-12-14 y 2026-12-20."`
+- **Editar:** revisa RF-20 sobre lo que cambia; si cambian las fechas o los días revisa los cuatro
+  recursos, porque se programan servicios nuevos (un camión que pasó a fuera de servicio no se puede
+  alargar). Vuelve a buscar conflictos (ignorando la misma programación) si cambian el vehículo, el conductor, el turno, las fechas o los días. Una
+  programación `cancelada` o `inactiva` no se edita (409); primero se vuelve a `programada`, y eso
+  repite RF-20 y RF-21.
+- **Limitación conocida (de `fn_conflictos_programacion`):** un turno que cruza la medianoche se
+  compara solo contra el mismo día de la semana. Ejemplo: un camión en turno Noche (22:00 a 06:00)
+  los lunes sigue trabajando el martes hasta las 06:00, pero la función no lo compara con un turno
+  del martes de 04:00 a 10:00, así que lo deja programar. Con los turnos de ejemplo (Mañana, Tarde,
+  Noche) no ocurre, porque ninguno empieza antes de las 06:00. Corregirlo necesita una migración
+  nueva que reemplace la función (la 13 ya está en `main` y no se edita).
+- Colección de Thunder Client: `thunder-collection_ecoruta_programaciones.json` (32 peticiones, con
+  cada caso de rechazo). Los identificadores de las peticiones corresponden a una base recién
+  cargada con `npm run seed`.
+
 ---
 
 ## 4. Pruebas
@@ -274,8 +359,22 @@ Cuerpo de `POST` (en `PATCH` todos son opcionales, pero al menos uno):
 ```bash
 cd backend
 npm install
-npm test            # 172 aprobadas sin base; no necesita base de datos
-npm run test:watch  # modo interactivo
+npm test                                          # toda la suite, sin base de datos
+npx vitest run tests/flujos-principales.test.js   # solo los flujos de punta a punta (ECO-29)
+npm run test:watch                                # modo interactivo: vuelve a correr al guardar
+```
+
+Resultado esperado con los PR #33, #36 y #40 integrados: **504 aprobadas y 41 omitidas** (las omitidas son
+las de integración, que necesitan base). Si alguna falla, Vitest muestra el nombre de la prueba, lo
+esperado y lo recibido.
+
+Para correr también las de integración contra PostgreSQL real (base local o la rama `test` de Neon, con
+las migraciones aplicadas; nunca la de producción):
+
+```powershell
+$env:TEST_DATABASE_URL="postgresql://usuario:clave@host/ecoruta_test?sslmode=require"
+npm test
+Remove-Item Env:TEST_DATABASE_URL
 ```
 
 La capa `pg` se simula con `vi.mock`. Si se define `TEST_DATABASE_URL` con un PostgreSQL alcanzable
@@ -290,6 +389,13 @@ resultados y evidencia: [`../docs/pruebas.md`](../docs/pruebas.md).
 | `tests/vehiculos.test.js` | API de vehículos (ECO-8), 62 pruebas |
 | `tests/conductores.test.js` | API de conductores (ECO-9), 56 pruebas |
 | `tests/integracion-entrega2.test.js` | Vehículos y conductores contra la base real (RNF-16), 11 pruebas |
+| `tests/programaciones.test.js` | Turnos y programaciones (ECO-24): RF-20, conflictos y transacción, 71 pruebas |
+| `tests/integracion-programaciones.test.js` | Turnos y programaciones contra la base real (ECO-24), 11 pruebas |
+| `tests/flujos-principales.test.js` | Flujos de punta a punta (ECO-29): login, vehículos, conductores, rutas y programación con sus rechazos y conflictos, 36 pruebas. Usa la base simulada en memoria `tests/apoyo/baseSimulada.js` |
+
+Datos de prueba para la demostración: `npm run seed -- --reset` en una base de desarrollo, o
+`npm run seed -- --solo=004` para agregar solo `database/seeds/004_programaciones_ejemplo.sql` a una base
+que ya tiene los datos (no borra nada). Detalle en [`../docs/pruebas.md`](../docs/pruebas.md#8-entrega-4-eco-29--flujos-principales).
 
 ### Manuales
 

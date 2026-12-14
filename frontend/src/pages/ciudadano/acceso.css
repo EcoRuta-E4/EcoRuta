@@ -1,0 +1,38 @@
+/* Ingresar y Registro: foto con degradado + formulario en tarjeta */
+.cz-acceso-pagina { background: var(--cz-bg); --cz-muted: #52676d; }
+.cz-acceso-grid { display: grid; grid-template-columns: 1fr; min-height: calc(100vh - 64px); }
+.cz-acceso-foto {
+  position: relative; display: flex; align-items: flex-end; color: #fff; padding: 22px 18px; min-height: 150px;
+  background:
+    linear-gradient(180deg, rgba(11, 59, 60, 0.55) 0%, rgba(11, 106, 74, 0.85) 100%),
+    url('/img/comunidad.jpg') center / cover no-repeat;
+}
+.cz-acceso-foto h2 { margin: 0 0 6px; font-size: 22px; }
+.cz-acceso-foto p { margin: 0; font-size: 14px; opacity: 0.95; max-width: 440px; }
+.cz-acceso-foto ul { display: none; }
+.cz-acceso-lado { display: flex; justify-content: center; padding: 24px 18px 48px; }
+.cz-acceso-card { width: 100%; max-width: 480px; background: #fff; border-radius: 20px; box-shadow: var(--cz-shadow); padding: 24px 20px; }
+.cz-acceso-card h1 { font-size: 26px; margin: 0 0 4px; }
+.cz-acceso-card > p { margin: 0 0 20px; color: var(--cz-muted); }
+.cz-acceso-alt { text-align: center; font-size: 14px; margin: 18px 0 0; }
+.cz-olvido { margin: 0; font-size: 14px; }
+/* Resultado de confirmar el correo o pedir el enlace */
+.cz-acceso-estado { text-align: center; }
+.cz-acceso-estado .cz-acceso-icono { font-size: 44px; line-height: 1; margin: 0 0 12px; }
+.cz-acceso-estado .cz-btn { margin-top: 18px; }
+.cz-fuerza { display: flex; flex-direction: column; gap: 4px; }
+.cz-fuerza__barra { height: 6px; border-radius: 6px; background: #e1e8ea; overflow: hidden; }
+.cz-fuerza__barra i { display: block; height: 100%; border-radius: 6px; transition: width 0.2s; }
+.cz-fuerza ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; color: var(--cz-muted); }
+.cz-fuerza li.is-ok { color: #065f46; }
+.cz-fuerza li::before { content: '○ '; }
+.cz-fuerza li.is-ok::before { content: '✓ '; }
+@media (min-width: 900px) {
+  .cz-acceso-grid { grid-template-columns: 1fr 1fr; min-height: calc(100vh - 74px); }
+  .cz-acceso-foto { align-items: center; padding: 48px; background-image: linear-gradient(90deg, rgba(11, 59, 60, 0.92) 0%, rgba(11, 106, 74, 0.7) 100%), url('/img/comunidad.jpg'); }
+  .cz-acceso-foto h2 { font-size: 36px; line-height: 1.15; margin-bottom: 14px; }
+  .cz-acceso-foto p { font-size: 17px; }
+  .cz-acceso-foto ul { display: flex; flex-direction: column; gap: 10px; list-style: none; padding: 0; margin: 26px 0 0; font-size: 15px; }
+  .cz-acceso-lado { align-items: center; padding: 48px 32px; }
+  .cz-acceso-card { padding: 36px 34px; }
+}

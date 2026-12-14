@@ -1,0 +1,784 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "EcoRuta - Turnos y programaciones (ECO-24)",
+  "collectionId": "ecoruta-turnos-programaciones-eco-24",
+  "dateExported": "2026-12-10T20:00:00.000Z",
+  "version": "1.1",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "req-eco24-1",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "1. Login (copia el token de la respuesta)",
+      "url": "http://localhost:3000/api/auth/login",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"correo\": \"admin@ecoruta.co\",\n  \"contrasena\": \"TU_CONTRASENA\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-2",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "2. Listar turnos con su horario y duración (RF-18)",
+      "url": "http://localhost:3000/api/admin/turnos",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-eco24-3",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "3. Crear turno válido 8:00 a 12:00 (queda 08:00) - 201",
+      "url": "http://localhost:3000/api/admin/turnos",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Refuerzo fin de semana\",\n  \"hora_inicio\": \"8:00\",\n  \"hora_fin\": \"12:00\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-4",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "4. Turno con hora imposible 25:00 (debe dar 400)",
+      "url": "http://localhost:3000/api/admin/turnos",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Turno raro\",\n  \"hora_inicio\": \"25:00\",\n  \"hora_fin\": \"12:00\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-5",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "5. Turno con la misma hora de inicio y fin (debe dar 400)",
+      "url": "http://localhost:3000/api/admin/turnos",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Turno vacío\",\n  \"hora_inicio\": \"07:00\",\n  \"hora_fin\": \"07:00\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-6",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "6. Turno con nombre repetido \"mañana\" (debe dar 409)",
+      "url": "http://localhost:3000/api/admin/turnos",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"mañana\",\n  \"hora_inicio\": \"05:00\",\n  \"hora_fin\": \"13:00\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-7",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "7. Cambiar el horario del turno Mañana, que ya tiene programaciones (debe dar 409)",
+      "url": "http://localhost:3000/api/admin/turnos/1",
+      "method": "PUT",
+      "sortNum": 70000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"hora_inicio\": \"05:00\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-8",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "8. Listar programaciones (RF-19)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "GET",
+      "sortNum": 80000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-eco24-9",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "9. Programaciones que se ejecutan el lunes 2026-12-14",
+      "url": "http://localhost:3000/api/admin/programaciones?fecha=2026-12-14",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-eco24-10",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "10. Verificar sin guardar: TUR101 el lunes en la mañana (200 con el conflicto)",
+      "url": "http://localhost:3000/api/admin/programaciones/verificar",
+      "method": "POST",
+      "sortNum": 100000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 1,\n  \"vehiculo_id\": 1,\n  \"conductor_id\": 3,\n  \"turno_id\": 1,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-11",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "11. Programar Ruta 1 con TUR103, Jhon Edison, turno Tarde, L-M-V - 201",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 110000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 1,\n  \"vehiculo_id\": 3,\n  \"conductor_id\": 3,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1,\n    3,\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-12",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "12. Vehículo en mantenimiento TUR104 (debe dar 422) (RF-20)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 120000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 1,\n  \"vehiculo_id\": 4,\n  \"conductor_id\": 3,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1,\n    3,\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-13",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "13. Vehículo fuera de servicio TUR105 (debe dar 422) (RF-20)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 130000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 1,\n  \"vehiculo_id\": 5,\n  \"conductor_id\": 3,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1,\n    3,\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-14",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "14. Conductor inactivo Wilson Valencia (debe dar 422) (RF-20)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 140000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 1,\n  \"vehiculo_id\": 3,\n  \"conductor_id\": 4,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1,\n    3,\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-15",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "15. Ruta suspendida \"Ruta 3\" (debe dar 422) (RF-20)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 150000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 3,\n  \"vehiculo_id\": 3,\n  \"conductor_id\": 3,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1,\n    3,\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-16",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "16. Ruta sin trazado \"Ruta 4\" (debe dar 422) (RF-20)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 160000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 4,\n  \"vehiculo_id\": 3,\n  \"conductor_id\": 3,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1,\n    3,\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-17",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "17. Conflicto de vehículo: TUR101 ya va el lunes en la mañana (debe dar 409) (RF-21)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 170000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 2,\n  \"vehiculo_id\": 1,\n  \"conductor_id\": 3,\n  \"turno_id\": 1,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-20\",\n  \"dias_semana\": [\n    1\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-18",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "18. Conflicto de conductor: Carlos Andrés ya trabaja el miércoles en la mañana (debe dar 409) (RF-21)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 180000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 2,\n  \"vehiculo_id\": 3,\n  \"conductor_id\": 1,\n  \"turno_id\": 1,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-20\",\n  \"dias_semana\": [\n    3\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-19",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "19. Mismo vehículo TUR101 en otro turno (Noche) sí se puede - 201",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 190000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 2,\n  \"vehiculo_id\": 1,\n  \"conductor_id\": 2,\n  \"turno_id\": 3,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1,\n    3,\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-20",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "20. Fecha de fin antes que la de inicio (debe dar 400)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 200000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 1,\n  \"vehiculo_id\": 3,\n  \"conductor_id\": 3,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-31\",\n  \"fecha_fin\": \"2026-12-14\",\n  \"dias_semana\": [\n    1,\n    3,\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-21",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "21. Día de la semana 8 (debe dar 400)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 210000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 1,\n  \"vehiculo_id\": 3,\n  \"conductor_id\": 3,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1,\n    8\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-22",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "22. Días que no caen en el rango: solo el lunes 14 pero los viernes (debe dar 400)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 220000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 1,\n  \"vehiculo_id\": 3,\n  \"conductor_id\": 3,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-14\",\n  \"dias_semana\": [\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-23",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "23. Vehículo que no existe, id 999 (debe dar 400)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 230000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 1,\n  \"vehiculo_id\": 999,\n  \"conductor_id\": 3,\n  \"turno_id\": 2,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    1,\n    3,\n    5\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-24",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "24. Editar la programación 3: pasar a martes y jueves - 200",
+      "url": "http://localhost:3000/api/admin/programaciones/3",
+      "method": "PATCH",
+      "sortNum": 240000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"dias_semana\": [\n    2,\n    4\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-25",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "25. Editar la 3 poniendo TUR102 en la mañana, que ya va martes y jueves (debe dar 409)",
+      "url": "http://localhost:3000/api/admin/programaciones/3",
+      "method": "PATCH",
+      "sortNum": 250000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"vehiculo_id\": 2,\n  \"turno_id\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-26",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "26. Cancelar la programación 3 - 200",
+      "url": "http://localhost:3000/api/admin/programaciones/3/estado",
+      "method": "PATCH",
+      "sortNum": 260000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"estado\": \"cancelada\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-27",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "27. Editar una programación cancelada (debe dar 409)",
+      "url": "http://localhost:3000/api/admin/programaciones/3",
+      "method": "PUT",
+      "sortNum": 270000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"fecha_fin\": \"2026-12-24\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-28",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "28. Volver a programar la 3 (repite las validaciones) - 200",
+      "url": "http://localhost:3000/api/admin/programaciones/3/estado",
+      "method": "PATCH",
+      "sortNum": 280000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"estado\": \"programada\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "req-eco24-29",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "29. DELETE desactiva la programación 4 (no la borra) - 200",
+      "url": "http://localhost:3000/api/admin/programaciones/4",
+      "method": "DELETE",
+      "sortNum": 290000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-eco24-30",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "30. Programación que no existe (debe dar 404)",
+      "url": "http://localhost:3000/api/admin/programaciones/999",
+      "method": "GET",
+      "sortNum": 300000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-eco24-31",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "31. Desactivar el turno 4 \"Refuerzo fin de semana\" - 200",
+      "url": "http://localhost:3000/api/admin/turnos/4",
+      "method": "DELETE",
+      "sortNum": 310000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ]
+    },
+    {
+      "_id": "req-eco24-32",
+      "colId": "ecoruta-turnos-programaciones-eco-24",
+      "containerId": "",
+      "name": "32. Programar con un turno desactivado (debe dar 422)",
+      "url": "http://localhost:3000/api/admin/programaciones",
+      "method": "POST",
+      "sortNum": 320000,
+      "created": "2026-12-10T20:00:00.000Z",
+      "modified": "2026-12-10T20:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer PEGA_AQUI_TU_TOKEN_JWT"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"ruta_id\": 2,\n  \"vehiculo_id\": 2,\n  \"conductor_id\": 2,\n  \"turno_id\": 4,\n  \"fecha_inicio\": \"2026-12-14\",\n  \"fecha_fin\": \"2026-12-31\",\n  \"dias_semana\": [\n    7\n  ]\n}",
+        "form": []
+      }
+    }
+  ]
+}

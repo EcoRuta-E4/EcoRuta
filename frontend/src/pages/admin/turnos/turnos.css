@@ -1,0 +1,10 @@
+/* Turnos (ECO-25). La tabla, los botones y el formulario usan las clases prog-* de programaciones.css. */
+.turno-nocturno {
+  display: inline-block !important;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #e8f1fb;
+  color: #1d5a9e !important;
+  font-size: 12.5px !important;
+}
