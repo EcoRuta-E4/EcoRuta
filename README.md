@@ -407,7 +407,6 @@ como visitas, así que no evitan que Render se duerma.
 | 1 | Acceso administrativo | lun 23 nov 2026 | [`semana-1`](https://github.com/EcoRuta-E4/EcoRuta/releases/tag/semana-1) | Entregada |
 | 2 | Vehículos, conductores y dashboard | lun 30 nov 2026 | [`semana-2`](https://github.com/EcoRuta-E4/EcoRuta/releases/tag/semana-2) | Entregada |
 | 3 | Rutas, mapa y primera URL pública | lun 7 dic 2026 | [`semana-3`](https://github.com/EcoRuta-E4/EcoRuta/releases/tag/semana-3) | Entregada |
-| 4 | Programación y cierre | lun 14 dic 2026 | [`semana-4`](https://github.com/EcoRuta-E4/EcoRuta/releases/tag/semana-4) | Entregada |
 
 Los cierres son a las 11:59 p. m. y no se aceptan cambios posteriores.
 
