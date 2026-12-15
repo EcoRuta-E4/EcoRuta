@@ -37,22 +37,38 @@ Marcar cada fila **después de comprobarla en la URL pública**, con la fecha y 
 
 | # | Requisito | Dónde se ve | Verificado (fecha · quién) |
 |---|---|---|---|
-| 1 | Correcciones de las entregas 1 a 3 atendidas | Sección 1 | |
-| 2 | Turnos con hora de inicio y fin (RF-18) | Programación → Turnos | |
-| 3 | Programar ruta, vehículo, conductor, turno, fechas y días; editar, cancelar y desactivar (RF-19) | Programación | |
-| 4 | Rechazo de vehículo en mantenimiento o fuera de servicio, conductor inactivo y ruta suspendida, con mensaje comprensible (RF-20) | Programación → nueva programación | |
-| 5 | Conflictos: mismo vehículo o mismo conductor en un turno que se cruza, el mismo día (RF-21) | Programación → aviso de conflicto | |
-| 6 | Dashboard con indicadores reales, incluidas las rutas programadas (RF-22) | Dashboard | |
-| 7 | Tabla de servicios del día con ruta, conductor, vehículo, horario y estado (RF-23) | Dashboard | |
-| 8 | Filtros por fecha, ruta, conductor y vehículo (RF-24) | Dashboard | |
-| 9 | Desde una programación se abre el mapa del recorrido (RF-25) | Dashboard → «Ver recorrido» | |
-| 10 | Simulación de dos camiones que se mueven en el mapa cada 5 segundos (RF-26 a RF-29) | Simulación | |
-| 11 | Login, rutas protegidas, vehículos, conductores, barrios y rutas siguen funcionando | Menú del panel | |
-| 12 | Pruebas de los flujos principales y cómo correrlas (RNF-16) | `backend/README.md` y [`docs/pruebas.md`](../../pruebas.md) | |
-| 13 | README final con URL, instrucciones, arquitectura, endpoints, variables, limitaciones y trabajo pendiente (RNF-17) | [README principal](../../../README.md) | |
-| 14 | Video de demostración desde la URL pública | [`video-demostracion.mp4`](video-demostracion.mp4) · [guion](guion-video.md) | |
-| 15 | Release `semana-4` sobre `main` que coincide con lo publicado en Netlify y Render | Encabezado de este documento | |
-| 16 | Aportes individuales visibles en GitHub | Sección 4 | |
+| 1 | Correcciones de las entregas 1 a 3 atendidas | Sección 1 | ✅ 14/12 · Victor y Claude |
+| 2 | Turnos con hora de inicio y fin (RF-18) | Programación → Turnos | ✅ 14/12 · Victor y Claude: turno de prueba 06:00–10:00 creado y desactivado |
+| 3 | Programar ruta, vehículo, conductor, turno, fechas y días; editar, cancelar y desactivar (RF-19) | Programación | ✅ 14/12 · Victor y Claude: creada, editada (días), cancelada y desactivada |
+| 4 | Rechazo de vehículo en mantenimiento o fuera de servicio, conductor inactivo y ruta suspendida, con mensaje comprensible (RF-20) | Programación → nueva programación | ✅ 14/12 · Victor y Claude: el formulario no los ofrece y la API responde 422 «El vehículo TUR104 está en mantenimiento…» |
+| 5 | Conflictos: mismo vehículo o mismo conductor en un turno que se cruza, el mismo día (RF-21) | Programación → aviso de conflicto | ✅ 14/12 · Victor y Claude: «Conflicto de vehículo: El vehículo TUR101 ya está programado…» y no se guarda |
+| 6 | Dashboard con indicadores reales, incluidas las rutas programadas (RF-22) | Dashboard | ✅ 14/12 · Victor y Claude: 4 vehículos operativos, 3 conductores, 3 rutas activas, 6 programaciones vigentes |
+| 7 | Tabla de servicios del día con ruta, conductor, vehículo, horario y estado (RF-23) | Dashboard | ✅ 14/12 · Victor y Claude |
+| 8 | Filtros por fecha, ruta, conductor y vehículo (RF-24) | Dashboard | ✅ 14/12 · Victor y Claude: fecha (15/12: 2 servicios) y vehículo (TUR103: 1) |
+| 9 | Desde una programación se abre el mapa del recorrido (RF-25) | Dashboard → «Ver recorrido» | ✅ 14/12 · Victor y Claude: abre la Ruta 1 con su trazado |
+| 10 | Simulación de dos camiones que se mueven en el mapa cada 5 segundos (RF-26 a RF-29) | Simulación | ✅ 14/12 · Victor y Claude: TUR101 y TUR102 avanzan cada 5 s; «Detener todo» los detiene |
+| 11 | Login, rutas protegidas, vehículos, conductores, barrios y rutas siguen funcionando | Menú del panel | ✅ 14/12 · Victor y Claude: sin sesión /dashboard lleva a /login; la API sin token responde 401 |
+| 12 | Pruebas de los flujos principales y cómo correrlas (RNF-16) | `backend/README.md` y [`docs/pruebas.md`](../../pruebas.md) | ✅ 14/12 · Victor y Claude: 504 aprobadas y 41 omitidas sin base; 545/545 con rama de prueba de Neon |
+| 13 | README final con URL, instrucciones, arquitectura, endpoints, variables, limitaciones y trabajo pendiente (RNF-17) | [README principal](../../../README.md) | ✅ 14/12 · Victor y Claude |
+| 14 | Video de demostración desde la URL pública | [`video-demostracion.mp4`](video-demostracion.mp4) · [guion](guion-video.md) | ✅ 14/12 · Jhon Orobio: video de 3 min grabado desde la URL pública, subido en el PR #44 |
+| 15 | Release `semana-4` sobre `main` que coincide con lo publicado en Netlify y Render | Encabezado de este documento | Se crea sobre `main` después de integrar el video y esta lista (el código publicado en Netlify y Render no cambia: solo se agregan documentos y el video) |
+| 16 | Aportes individuales visibles en GitHub | Sección 4 | ✅ 14/12 · Victor y Claude |
+
+### Cómo se verificó (14 dic 2026, 4:30–4:45 p. m.)
+
+- Código publicado: `main` en `2aa0e8f` (PR #49). Render desplegado a mano con ese commit; Netlify lo publicó solo.
+- Base de datos: Neon de producción con las migraciones 001 a 019 y las programaciones de ejemplo
+  (`seed --solo=004`), aplicadas primero en una rama de prueba de Neon.
+- Panel ciudadano sin sesión: 104 barrios en *Rutas y horarios*; en Alberto Lleras se ven la Ruta 1, sus días,
+  turnos y 3 puntos de recolección.
+- Datos de prueba creados en producción para comprobar RF-18 a RF-21: el turno «PRUEBA verificación» y la
+  programación #9 (febrero de 2027). Quedaron **desactivados** (se conservan en el historial, no cuentan en el
+  dashboard ni en los conflictos). Ningún vehículo cambió de estado: el rechazo se probó con TUR104, que ya estaba
+  en mantenimiento.
+- No se probó en producción: el envío de correos de confirmación (falta `BREVO_API_KEY` en Render) y los filtros
+  por ruta y por conductor uno por uno (se probaron fecha y vehículo).
+- Después de esta verificación entró *Mi cuenta* y las fotos (PR #50, migración 020 aplicada en Neon antes de
+  desplegar; `main` en `ad925b3`, Render y Netlify publicados con ese commit).
 
 ## 3. Cómo verificar (URL pública)
 
